@@ -172,6 +172,6 @@ test('tunnel IPC validates the site state and uses the backend-owned running por
   assert.match(handler, /siteManager\?\.getSite\(siteId\)/);
   assert.match(handler, /phpManager\?\.isRunning\(siteId\)/);
   assert.match(handler, /const runningPort = phpManager\.getPort\(siteId\)/);
-  assert.match(handler, /startTunnel\(siteId, runningPort, options\)/);
-  assert.doesNotMatch(handler, /startTunnel\(siteId, port, options\)/);
+  assert.match(handler, /startTunnel\(siteId, runningPort, tunnelOptions\)/);
+  assert.doesNotMatch(handler, /startTunnel\(siteId, port,/);
 });

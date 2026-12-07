@@ -146,10 +146,10 @@ require $publicRoot . DIRECTORY_SEPARATOR . 'index.php';
     return `"${str.replace(/"/g, '\\"')}"`;
   }
 
-  getEffectiveBinary() {
+  getEffectiveBinary(repairConfig = true) {
     const custom = String(this.phpBinary || '').trim();
     if (custom && custom !== 'php' && fs.existsSync(custom)) {
-      repairPhpConfigForBinary(custom);
+      if (repairConfig) repairPhpConfigForBinary(custom);
       return custom;
     }
     const userProfile = process.env.USERPROFILE || '';
@@ -163,7 +163,7 @@ require $publicRoot . DIRECTORY_SEPARATOR . 'index.php';
       for (const root of roots) {
         const binary = path.join(root, version, 'php.exe');
         if (!fs.existsSync(binary)) continue;
-        repairPhpConfigForBinary(binary);
+        if (repairConfig) repairPhpConfigForBinary(binary);
         return binary;
       }
     }

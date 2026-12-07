@@ -14,7 +14,8 @@ const {
   nativeTheme,
   Menu,
   Tray,
-  session
+  session,
+  safeStorage
 } = require('electron');
 
 // Ensure only a single instance of the application runs to prevent cache locking conflicts
@@ -54,6 +55,8 @@ const MysqlInstaller = require('./src/mysqlInstaller');
 const NgrokInstaller = require('./src/ngrokInstaller');
 const LaravelManager = require('./src/laravelManager');
 const LocalProxyBypass = require('./src/localProxyBypass');
+const SecureSecretStore = require('./src/secureSecretStore');
+const SmartRepairManager = require('./src/smartRepairManager');
 
 let portManager;
 let tunnelManager = new TunnelManager();
@@ -66,6 +69,8 @@ let liveLogStreamer = null;
 let autoUpdater = null;
 let updaterCheckInFlight = false;
 let latestUpdaterRelease = null;
+let secureSecretStore = null;
+let smartRepairManager = null;
 
 function isUpdateSignatureError(error) {
   const message = String(error?.message || error || '');
@@ -403,6 +408,7 @@ let logManager = null;
 app.whenReady().then(async () => {
   app.setName('C-Script LocalHost Panel');
   ensureConfigDir();
+  secureSecretStore = new SecureSecretStore(path.join(CONFIG_DIR, 'secrets.json'), safeStorage);
 
   // Keep in-app webviews on the OS proxy, but route loopback and local dev TLDs directly.
   try {
@@ -444,6 +450,11 @@ app.whenReady().then(async () => {
   mysqlManager = new MySQLManager();
   siteManager = new SiteManager(SITES_FILE);
   serviceManager = new ServiceManager();
+  smartRepairManager = new SmartRepairManager({
+    phpManager,
+    nginxInstaller,
+    backupRoot: path.join(appData, 'c-script-localhost', 'repair-backups')
+  });
   laravelManager = new LaravelManager();
   laravelManager.on('output', data => mainWindow?.webContents.send('laravel:output', data));
 
@@ -931,6 +942,16 @@ ipcMain.handle('services:health-check', async () => {
     }
   }
   return res;
+});
+
+ipcMain.handle('services:smart-repair', async (_event, target = 'all') => {
+  if (!smartRepairManager) return { success: false, error: 'Smart Repair is not ready.' };
+  const report = await smartRepairManager.run(target);
+  if (logManager) {
+    for (const fix of report.fixes || []) logManager.log('System', `Smart Repair (${fix.service}): ${fix.message}`, 'success');
+    for (const issue of report.issues || []) logManager.log('Application Error', `Smart Repair (${issue.service}): ${issue.message}`, issue.severity === 'info' ? 'info' : 'error');
+  }
+  return report;
 });
 
 ipcMain.handle('services:reinstall', async (event, id) => {
@@ -2278,6 +2299,23 @@ ipcMain.handle('ngrok:install', async () => {
   return result;
 });
 
+ipcMain.handle('ngrok:token-status', () => ({
+  available: Boolean(secureSecretStore?.isAvailable()),
+  saved: Boolean(secureSecretStore?.has('ngrokAuthToken'))
+}));
+
+ipcMain.handle('ngrok:save-token', (_event, token) => {
+  const value = String(token || '').trim();
+  if (value.length < 10) return { success: false, error: 'Enter a valid ngrok authtoken.' };
+  return secureSecretStore
+    ? secureSecretStore.set('ngrokAuthToken', value)
+    : { success: false, error: 'Secure token storage is not ready.' };
+});
+
+ipcMain.handle('ngrok:clear-token', () => secureSecretStore
+  ? secureSecretStore.remove('ngrokAuthToken')
+  : { success: false, error: 'Secure token storage is not ready.' });
+
 ipcMain.handle('tunnel:status', (event, siteId) => {
   return tunnelManager ? tunnelManager.getStatus(siteId) : { active: false };
 });
@@ -2289,7 +2327,20 @@ ipcMain.handle('tunnel:start', async (event, { siteId, port, options } = {}) => 
   if (!phpManager?.isRunning(siteId)) return { success: false, error: 'Start the site before sharing it.' };
   const runningPort = phpManager.getPort(siteId);
   if (!runningPort) return { success: false, error: 'The running site does not have an HTTP port.' };
-  const res = await tunnelManager.startTunnel(siteId, runningPort, options);
+  const tunnelOptions = { ...(options || {}) };
+  let tokenToRemember = '';
+  if (tunnelOptions.provider === 'ngrok') {
+    const enteredToken = String(tunnelOptions.authToken || '').trim();
+    if (enteredToken && tunnelOptions.rememberAuthToken !== false) tokenToRemember = enteredToken;
+    if (!enteredToken) tunnelOptions.authToken = secureSecretStore?.get('ngrokAuthToken') || '';
+    delete tunnelOptions.rememberAuthToken;
+  }
+  const res = await tunnelManager.startTunnel(siteId, runningPort, tunnelOptions);
+  if (res.success && tokenToRemember) {
+    const saved = secureSecretStore?.set('ngrokAuthToken', tokenToRemember);
+    res.tokenSaved = Boolean(saved?.success);
+    if (saved?.success === false) res.warning = `Tunnel started, but the token could not be saved securely: ${saved.error}`;
+  }
   if (logManager) {
     const detail = res.success ? `Public URL generated: ${res.url} (${res.provider || 'Tunnel'})` : `Tunnel failed: ${res.error}`;
     logManager.log('Tunnel', detail, res.success ? 'success' : 'error');

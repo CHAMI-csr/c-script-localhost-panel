@@ -993,7 +993,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.18</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.19</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -2029,16 +2029,25 @@ DESCRIBE tablename;"></textarea>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                 <div><div style="font-weight:700;font-size:13px;color:var(--text1)">ngrok Public Tunnel Client</div><div style="font-size:11px;color:var(--text3);margin-top:3px">Official ngrok v3 client for Share Site. An ngrok authtoken is still required.</div></div>
               </div>
-              <button class="btn btn-sm btn-accent" id="btn-install-ngrok" onclick="installNgrokAction()">Install ngrok</button>
+              <div style="display:flex;gap:6px"><button class="btn btn-sm" id="settings-ngrok-clear" onclick="clearSavedNgrokToken()" style="display:none">Forget token</button><button class="btn btn-sm btn-accent" id="btn-install-ngrok" onclick="installNgrokAction()">Install ngrok</button></div>
             </div>
-            <div style="display:flex;align-items:center;gap:9px;margin-top:11px;padding:9px 10px;background:var(--bg1);border:1px solid var(--border);border-radius:4px">
+            <div style="display:flex;align-items:center;gap:9px;margin-top:11px;padding:9px 10px;background:var(--bg1);border:1px solid var(--border);border-radius:4px;flex-wrap:wrap">
               <span id="ngrok-status-pill" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px">Checking…</span>
               <span id="ngrok-version-text" style="font-size:11px;color:var(--text2)">Checking installation…</span>
+              <span id="settings-ngrok-token-status" style="font-size:11px;color:var(--text3)"></span>
             </div>
             <div id="ngrok-download-progress-wrap" style="display:none;margin-top:10px">
               <div style="display:flex;justify-content:space-between;font-size:11px;color:#38bdf8;margin-bottom:5px"><span id="ngrok-dl-status-text">Downloading official ngrok…</span><span id="ngrok-dl-percent-text">0%</span></div>
               <div style="height:6px;background:var(--bg1);border-radius:3px;overflow:hidden"><div id="ngrok-dl-bar" style="height:100%;width:0;background:#38bdf8;transition:width .2s"></div></div>
             </div>
+          </div>
+
+          <div style="margin-top:16px;padding:14px;background:rgba(124,106,247,.06);border:1px solid rgba(124,106,247,.3);border-radius:var(--radius-sm)">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+              <div style="max-width:620px"><div style="font-weight:700;font-size:13px;color:var(--text1)">Smart Error Repair — PHP &amp; NGINX</div><div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:4px">Analyzes runtime/configuration errors, backs up configuration files, and applies only safe repairs automatically. Port conflicts, runtime installation, and destructive changes always require your approval.</div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" onclick="runSmartRepair('php')">Repair PHP</button><button class="btn btn-sm" onclick="runSmartRepair('nginx')">Repair NGINX</button><button class="btn btn-sm btn-primary" id="btn-smart-repair-all" onclick="runSmartRepair('all')">Scan &amp; Repair All</button></div>
+            </div>
+            <div id="smart-repair-result" style="display:none;margin-top:11px;padding:10px;background:var(--bg1);border:1px solid var(--border);border-radius:4px;font-size:11px;line-height:1.55"></div>
           </div>
         </div>
 
@@ -2155,7 +2164,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.18</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.19</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2318,7 +2327,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.18</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.19</div>
         </div>
       </div>
     </div>
@@ -2568,7 +2577,13 @@ DESCRIBE tablename;"></textarea>
     <div class="modal-header"><span id="tunnel-provider-title">Share local site</span><button class="btn-icon" onclick="finishTunnelProvider(false)" aria-label="Close">✕</button></div>
     <div class="modal-body">
       <div class="form-group"><label class="form-label" for="tunnel-provider-select">Tunnel provider</label><select class="input select" id="tunnel-provider-select" onchange="updateTunnelProviderFields()"><option value="auto">Automatic (recommended)</option><option value="cloudflare">Cloudflare Tunnel</option><option value="ngrok">Ngrok</option></select><div class="form-hint">Automatic mode uses the configured SSH/Cloudflare fallback.</div></div>
-      <div class="form-group" id="tunnel-ngrok-token-wrap" style="display:none"><label class="form-label" for="tunnel-ngrok-token">Ngrok authtoken</label><input class="input" id="tunnel-ngrok-token" type="password" autocomplete="off" placeholder="Optional if NGROK_AUTHTOKEN is set"><div class="form-hint">The token is used for this launch and is not saved in app settings.</div></div>
+      <div class="form-group" id="tunnel-ngrok-token-wrap" style="display:none">
+        <label class="form-label" for="tunnel-ngrok-token">Ngrok authtoken</label>
+        <input class="input" id="tunnel-ngrok-token" type="password" autocomplete="off" placeholder="Enter an authtoken">
+        <label style="display:flex;align-items:center;gap:7px;margin-top:8px;font-size:11px;color:var(--text2);cursor:pointer"><input type="checkbox" id="tunnel-ngrok-remember" checked> Remember securely for future tunnels</label>
+        <div class="form-hint" id="tunnel-ngrok-token-status">Protected with Windows encryption and available only to your Windows user.</div>
+        <button class="btn btn-sm" id="tunnel-ngrok-clear" type="button" onclick="clearSavedNgrokToken()" style="display:none;margin-top:7px">Forget saved token</button>
+      </div>
     </div>
     <div class="modal-footer"><button class="btn" onclick="finishTunnelProvider(false)">Cancel</button><button class="btn btn-primary" onclick="finishTunnelProvider(true)">Start sharing</button></div>
   </div>
@@ -3915,7 +3930,7 @@ function renderDashboardServices(services) {
   }).join('');
 }
 
-async function controlService(id, action) {
+async function controlService(id, action, repairAttempted = false) {
   const btn = document.querySelector(`[data-svc-action="${action}"][data-svc-id="${id}"]`);
   const row = btn?.closest('.dash-service-row');
   if (btn) {
@@ -3954,6 +3969,10 @@ async function controlService(id, action) {
 
     if (res && res.success === false) {
       toast(res.error || `Failed to ${action} ${id}`, 'error');
+      const repairTarget = (id === 'nginx' || id === 'webserver') ? 'nginx' : (String(id).startsWith('php') ? 'php' : null);
+      if (repairTarget && action !== 'stop' && !repairAttempted) {
+        await offerSmartRepairAfterFailure(repairTarget, () => controlService(id, action, true));
+      }
     } else {
       toast(res?.message || `Service ${id} ${action}ed successfully`, 'success');
     }
@@ -4144,6 +4163,57 @@ async function bulkStartServices() {
     await checkMySQLStatus();
     await loadSites();
   }
+}
+
+function smartRepairApprovalButton(action) {
+  if (action === 'INSTALL_NGINX' || action === 'REINSTALL_NGINX') return `<button class="btn btn-sm" onclick="reinstallServiceAction('nginx')">Approve NGINX repair</button>`;
+  if (action === 'REINSTALL_PHP') return `<button class="btn btn-sm" onclick="reinstallServiceAction('php')">Approve PHP 8.4 reinstall</button>`;
+  if (action === 'RESOLVE_PORT_CONFLICT') return `<button class="btn btn-sm" onclick="switchPanel('ports')">Open Port Manager</button>`;
+  if (action === 'OPEN_PHP_INI') return `<button class="btn btn-sm" onclick="switchPanel('php')">Open PHP tools</button>`;
+  return '';
+}
+
+function renderSmartRepairReport(report) {
+  const container = document.getElementById('smart-repair-result');
+  if (!container) return;
+  const fixes = (report?.fixes || []).map(item => `<div style="color:var(--green)">✓ ${escHtml(item.message)}</div>`).join('');
+  const issues = (report?.issues || []).map(item => `<div style="color:${item.severity === 'info' ? 'var(--text2)' : 'var(--yellow)'}">${item.severity === 'info' ? '•' : '⚠'} ${escHtml(item.message)}</div>`).join('');
+  const approvals = (report?.approvalRequired || []).map(item => `<div style="margin-top:7px;padding-top:7px;border-top:1px solid var(--border)"><div style="color:var(--yellow);margin-bottom:5px">Approval required: ${escHtml(item.message)}</div>${smartRepairApprovalButton(item.action)}</div>`).join('');
+  container.style.display = 'block';
+  container.innerHTML = `${fixes}${issues}${approvals}${report?.backupDir && (report.fixes || []).length ? `<div style="color:var(--text3);margin-top:7px">Backup: ${escHtml(report.backupDir)}</div>` : ''}`;
+}
+
+async function runSmartRepair(target = 'all') {
+  const button = document.getElementById('btn-smart-repair-all');
+  if (button) { button.disabled = true; button.textContent = 'Analyzing…'; }
+  toast(`Analyzing ${target === 'all' ? 'PHP and NGINX' : target.toUpperCase()} errors…`, 'info');
+  try {
+    const report = await api.services.smartRepair(target);
+    if (!report?.success) { toast(report?.error || 'Smart Repair failed.', 'error'); return report; }
+    renderSmartRepairReport(report);
+    const fixCount = report.fixes?.length || 0;
+    const approvalCount = report.approvalRequired?.length || 0;
+    toast(approvalCount ? `${fixCount} safe repair(s) applied; ${approvalCount} action(s) need approval.` : fixCount ? `${fixCount} safe repair(s) applied.` : 'No common errors were detected.', approvalCount ? 'warn' : 'success');
+    return report;
+  } catch (error) {
+    toast(`Smart Repair failed: ${error.message}`, 'error');
+    return { success: false, error: error.message };
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Scan & Repair All'; }
+    await loadNginxInfo();
+    await checkPHPStatus();
+  }
+}
+
+async function offerSmartRepairAfterFailure(target, retry) {
+  if (!confirm(`${target.toUpperCase()} could not start. Run Smart Error Repair now? Safe fixes are backed up and applied automatically; risky actions still require your approval.`)) return;
+  const report = await runSmartRepair(target);
+  if ((report?.approvalRequired || []).length) {
+    switchPanel('settings');
+    toast('Smart Repair found actions that need your approval. Review them in Settings.', 'warn');
+    return;
+  }
+  if (report?.success && typeof retry === 'function') await retry();
 }
 
 async function reinstallServiceAction(id) {
@@ -8080,6 +8150,30 @@ function updateTunnelProviderFields() {
   const provider = document.getElementById('tunnel-provider-select')?.value;
   const tokenWrap = document.getElementById('tunnel-ngrok-token-wrap');
   if (tokenWrap) tokenWrap.style.display = provider === 'ngrok' ? 'block' : 'none';
+  if (provider === 'ngrok') refreshNgrokTokenStatus();
+}
+
+async function refreshNgrokTokenStatus() {
+  const input = document.getElementById('tunnel-ngrok-token');
+  const status = document.getElementById('tunnel-ngrok-token-status');
+  const clear = document.getElementById('tunnel-ngrok-clear');
+  try {
+    const info = await api.ngrok.tokenStatus();
+    if (input) input.placeholder = info.saved ? 'Saved token will be used — enter to replace it' : 'Enter an ngrok authtoken';
+    if (status) status.textContent = info.saved
+      ? 'A token is saved securely with Windows encryption.'
+      : info.available ? 'The token will be protected with Windows encryption.' : 'Windows secure encryption is unavailable.';
+    if (clear) clear.style.display = info.saved ? '' : 'none';
+  } catch (error) {
+    if (status) status.textContent = 'Could not read secure token status.';
+  }
+}
+
+async function clearSavedNgrokToken() {
+  const result = await api.ngrok.clearToken();
+  toast(result?.success ? 'Saved ngrok token removed.' : `Could not remove token: ${result?.error || 'Unknown error'}`, result?.success ? 'info' : 'error');
+  await refreshNgrokTokenStatus();
+  await loadNgrokInfo();
 }
 
 function chooseTunnelProvider() {
@@ -8102,7 +8196,8 @@ function finishTunnelProvider(confirmed) {
   _tunnelProviderResolve = null;
   resolve(confirmed ? {
     provider: document.getElementById('tunnel-provider-select')?.value || 'auto',
-    authToken: document.getElementById('tunnel-ngrok-token')?.value?.trim() || ''
+    authToken: document.getElementById('tunnel-ngrok-token')?.value?.trim() || '',
+    rememberAuthToken: document.getElementById('tunnel-ngrok-remember')?.checked !== false
   } : null);
 }
 
@@ -8188,6 +8283,8 @@ async function toggleShareSite(siteId) {
       if (btn) btn.disabled = false;
       renderActiveTunnelUI(siteId, res.url, res.provider);
       toast(`Site is now LIVE on the Internet!`, 'success');
+      if (res.warning) toast(res.warning, 'warn');
+      if (res.tokenSaved) refreshNgrokTokenStatus();
     } else {
       if (btn) {
         btn.disabled = false;
@@ -8991,17 +9088,27 @@ async function browseEntryFile(){
 
 function clearSiteEntryFile(){document.getElementById('site-entry-file').value='';_autoDetectedEntryFile='';}
 
-async function startSite(id){
+async function startSite(id, repairAttempted = false){
   toast('Starting server...','info');
   const r = await api.sites.start(id);
   if(r.success) {
     if(r.warning) {
       toast(r.warning, 'warn');
+      if (/nginx/i.test(r.warning) && !repairAttempted) {
+        await offerSmartRepairAfterFailure('nginx', async () => {
+          const started = await api.services.start('webserver');
+          toast(started?.success ? 'NGINX started after Smart Repair.' : `NGINX still needs attention: ${started?.error || 'Unknown error'}`, started?.success ? 'success' : 'error');
+        });
+      }
     } else {
       toast('Server and NGINX started on port '+r.port,'success');
     }
   } else {
     toast('Failed: '+(r.error||'Unknown error'),'error');
+    const failureText = String(r.error || '');
+    if (!repairAttempted && /php(?:\.exe| startup| runtime| not found| exited)|php\.ini|extension|dynamic library|vcruntime|failed to listen/i.test(failureText)) {
+      await offerSmartRepairAfterFailure('php', () => startSite(id, true));
+    }
   }
   await loadSites();
   await loadDashboardServices(false);
@@ -9463,6 +9570,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.19': [
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+      title: 'Secure Saved ngrok Authtoken',
+      desc: 'A successfully used ngrok token can be remembered with Windows user encryption and reused automatically without being stored as plaintext.'
+    },
+    {
+      iconColor: '#10b981',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>',
+      title: 'PHP and NGINX Smart Repair',
+      desc: 'The new repair engine analyzes common startup and configuration errors, creates backups, applies safe fixes, and asks before risky actions.'
+    },
+    {
+      iconColor: '#f59e0b',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"></path></svg>',
+      title: 'Automatic Start-Failure Assistance',
+      desc: 'PHP site and NGINX service startup failures now offer Smart Repair, including extension, SSL, stale PID, hash configuration, and port-conflict diagnostics.'
+    }
+  ],
   '1.2.18': [
     {
       iconColor: '#38bdf8',
@@ -9930,7 +10057,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.18';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.19';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -9958,7 +10085,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.18';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.19';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');
@@ -10501,9 +10628,13 @@ async function loadNgrokInfo() {
   const pill = document.getElementById('ngrok-status-pill');
   const version = document.getElementById('ngrok-version-text');
   const button = document.getElementById('btn-install-ngrok');
+  const tokenStatusText = document.getElementById('settings-ngrok-token-status');
+  const clearTokenButton = document.getElementById('settings-ngrok-clear');
   if (!pill || !api.ngrok) return;
   try {
-    const info = await api.ngrok.getInfo();
+    const [info, tokenStatus] = await Promise.all([api.ngrok.getInfo(), api.ngrok.tokenStatus()]);
+    if (tokenStatusText) tokenStatusText.textContent = tokenStatus.saved ? '🔒 Authtoken saved with Windows encryption' : 'No saved authtoken';
+    if (clearTokenButton) clearTokenButton.style.display = tokenStatus.saved ? '' : 'none';
     if (info?.installed) {
       pill.textContent = '✓ Installed';
       pill.style.background = 'rgba(63,207,142,.15)';

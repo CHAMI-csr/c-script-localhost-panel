@@ -86,4 +86,7 @@ test('renderer offers first-use installation and exposes the same installer in S
   assert.match(renderer, /Do you want C-Script LocalHost Panel to download and install the official ngrok client now\?/);
   assert.match(renderer, /id="btn-install-ngrok" onclick="installNgrokAction\(\)"/);
   assert.match(renderer, /await api\.ngrok\.install\(\)/);
+  assert.match(renderer, /Remember securely for future tunnels/);
+  assert.match(renderer, /rememberAuthToken/);
+  assert.match(renderer, /api\.ngrok\.clearToken\(\)/);
 });

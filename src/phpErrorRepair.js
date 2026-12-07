@@ -89,6 +89,19 @@ function repairIniFile(iniPath) {
       repairs.push(`Disabled missing ${extensionName} extension in ${path.basename(iniPath)}`);
       return `; Disabled missing PHP extension by C-Script LocalHost Panel: ${line.trim()}`;
     }
+    if (!path.win32.isAbsolute(value) && hasRuntimeExtensions) {
+      const filename = path.win32.basename(value);
+      const names = new Set([filename]);
+      if (!/\.dll$/i.test(filename)) names.add(`${filename}.dll`);
+      const dllName = /\.dll$/i.test(filename) ? filename : `${filename}.dll`;
+      if (!/^php_/i.test(dllName)) names.add(`php_${dllName}`);
+      const exists = [...names].some(name => fs.existsSync(path.join(extensionDir, name)));
+      if (!exists) {
+        const extensionName = filename.replace(/^php_/i, '').replace(/\.dll$/i, '');
+        repairs.push(`Disabled missing ${extensionName} extension in ${path.basename(iniPath)}`);
+        return `; Disabled missing PHP extension by C-Script LocalHost Panel: ${line.trim()}`;
+      }
+    }
 
     const key = getExtensionKey(extension[3], value);
     if (seenExtensions.has(key)) {

@@ -164,6 +164,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ngrok: {
     getInfo: () => ipcRenderer.invoke('ngrok:info'),
     install: () => ipcRenderer.invoke('ngrok:install'),
+    tokenStatus: () => ipcRenderer.invoke('ngrok:token-status'),
+    saveToken: (token) => ipcRenderer.invoke('ngrok:save-token', token),
+    clearToken: () => ipcRenderer.invoke('ngrok:clear-token'),
     onInstallProgress: (callback) => {
       const dlHandler = (event, data) => callback('download', data);
       const stHandler = (event, data) => callback('status', data);
@@ -258,6 +261,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     stopAll: () => ipcRenderer.invoke('services:stop-all'),
     grantPermission: (serviceName) => ipcRenderer.invoke('services:grant-permission', serviceName),
     healthCheck: () => ipcRenderer.invoke('services:health-check'),
+    smartRepair: (target) => ipcRenderer.invoke('services:smart-repair', target),
     reinstall: (id) => ipcRenderer.invoke('services:reinstall', id)
   },
 

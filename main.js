@@ -949,7 +949,11 @@ ipcMain.handle('services:smart-repair', async (_event, target = 'all') => {
   const report = await smartRepairManager.run(target);
   if (logManager) {
     for (const fix of report.fixes || []) logManager.log('System', `Smart Repair (${fix.service}): ${fix.message}`, 'success');
-    for (const issue of report.issues || []) logManager.log('Application Error', `Smart Repair (${issue.service}): ${issue.message}`, issue.severity === 'info' ? 'info' : 'error');
+    for (const issue of report.issues || []) {
+      const isFailure = issue.severity === 'error';
+      logManager.log(isFailure ? 'Application Error' : 'System', `Smart Repair (${issue.service}): ${issue.message}`, isFailure ? 'error' : (issue.severity === 'warning' ? 'warn' : 'info'));
+    }
+    if (report.summary) logManager.log('System', `Smart Repair (${report.target}): ${report.summary}`, report.healthy ? 'success' : 'info');
   }
   return report;
 });

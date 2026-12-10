@@ -445,8 +445,26 @@ class MySQLManager {
       if (database) {
         await this.connection.query(`USE ${quoteIdent(database)}`);
       }
-      // Use query() - not execute() - to support SHOW, DESCRIBE, CALL, and all SQL
-      let [result, fields] = await this.connection.query(sql);
+      // DELIMITER is a mysql/mariadb client directive, not SQL understood by
+      // the server protocol. Split such scripts and submit each routine or
+      // statement separately so pasted procedures work in the query editor.
+      let result;
+      let fields;
+      if (/^[ \t]*DELIMITER[ \t]+\S+/im.test(sql)) {
+        const statements = this._splitSqlStatements(sql);
+        if (!statements.length) return { success: true, data: [], fields: [], rowCount: 0, elapsed: Date.now() - start };
+        for (let index = 0; index < statements.length; index++) {
+          try {
+            [result, fields] = await this.connection.query(statements[index]);
+          } catch (error) {
+            const preview = statements[index].split('\n')[0].slice(0, 80);
+            throw new Error(`Statement ${index + 1} failed ("${preview}..."): ${this._fmtErr(error)}`);
+          }
+        }
+      } else {
+        // Use query() - not execute() - to support SHOW, DESCRIBE, CALL, and all SQL.
+        [result, fields] = await this.connection.query(sql);
+      }
       const multiStatementResult = Array.isArray(result) && (
         result.some(Array.isArray) ||
         (Array.isArray(fields) && fields.length === result.length && fields.some(field => field == null || Array.isArray(field)))

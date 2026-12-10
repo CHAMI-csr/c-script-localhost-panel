@@ -12,6 +12,15 @@ class LiveLogStreamer {
     this.timer = null;
   }
 
+  static classifyLine(source, message) {
+    const harmlessMissingFavicon = source === 'NGINX'
+      && /CreateFile\(\).*[\\/]html[\\/]favicon\.ico.*failed \(2:/i.test(message);
+    return {
+      source: harmlessMissingFavicon ? 'NGINX Notice' : source,
+      level: harmlessMissingFavicon ? 'info' : (/\b(error|fatal|critical|exception)\b/i.test(message) ? 'error' : 'info')
+    };
+  }
+
   static getRuntimePaths() {
     const roaming = process.env.APPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Roaming');
     const local = process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local');
@@ -92,7 +101,10 @@ class LiveLogStreamer {
         for (const line of lines) {
           const message = line.trim();
           if (!message) continue;
-          this.onLine({ source: state.source, message, level: /\b(error|fatal|critical|exception)\b/i.test(message) ? 'error' : 'info', time: new Date().toISOString(), file });
+          // A browser asking the unmatched-host fallback for /favicon.ico is a
+          // harmless 404, not an application failure worth reporting upstream.
+          const classification = LiveLogStreamer.classifyLine(state.source, message);
+          this.onLine({ ...classification, message, time: new Date().toISOString(), file });
         }
       } catch (_) {
         // Files may be rotated between stat and read; the next poll resets the offset.

@@ -64,6 +64,27 @@ test('repairs safe NGINX settings but requires approval for a port conflict', as
   assert.match(fs.readFileSync(confPath, 'utf8'), /server_names_hash_bucket_size 128/);
 });
 
+test('returns a healthy summary instead of inventing an informational issue', async t => {
+  const root = tempDir(t);
+  const confPath = path.join(root, 'nginx.conf');
+  fs.writeFileSync(confPath, 'events {}\nhttp { server_names_hash_bucket_size 128; }\n');
+  const nginx = {
+    confPath,
+    vhostsDir: path.join(root, 'missing-vhosts'),
+    isInstalled: () => true,
+    isRunning: async () => false,
+    repairMissingSslReferences: () => 0,
+    repairDefaultFaviconHandling: () => false,
+    _removeStalePid: () => {},
+    _testConfiguration: async () => ({ success: true })
+  };
+  const manager = new SmartRepairManager({ nginxInstaller: nginx, backupRoot: path.join(root, 'backups') });
+  const report = await manager.run('nginx');
+  assert.equal(report.healthy, true);
+  assert.deepEqual(report.issues, []);
+  assert.match(report.summary, /healthy; no repair was needed/i);
+});
+
 test('renderer exposes Smart Repair in Settings and after service/site start failures', () => {
   const renderer = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
   assert.match(renderer, /Smart Error Repair — PHP &amp; NGINX/);

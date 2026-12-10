@@ -40,6 +40,7 @@ class SmartRepairManager {
       fixes: [],
       issues: [],
       approvalRequired: [],
+      summary: '',
       backupDir: path.join(this.backupRoot, stamp)
     };
   }
@@ -52,8 +53,11 @@ class SmartRepairManager {
     report.healthy = report.issues.length === 0 && report.approvalRequired.length === 0;
     report.success = true;
     if (!report.fixes.length && !report.issues.length && !report.approvalRequired.length) {
-      report.issues.push({ service: normalized, severity: 'info', message: 'No common configuration errors were detected.' });
+      const checked = normalized === 'all' ? 'PHP and NGINX are' : `${normalized.toUpperCase()} is`;
+      report.summary = `Checks completed successfully. ${checked} healthy; no repair was needed.`;
       report.healthy = true;
+    } else if (report.healthy) {
+      report.summary = `${report.fixes.length} safe repair(s) applied successfully.`;
     }
     return report;
   }
@@ -121,6 +125,9 @@ class SmartRepairManager {
 
     const sslRepairs = nginx.repairMissingSslReferences?.() || 0;
     if (sslRepairs) report.fixes.push({ service: 'nginx', message: `Disabled broken HTTPS directives in ${sslRepairs} virtual host configuration(s); HTTP remains enabled.` });
+    if (nginx.repairDefaultFaviconHandling?.()) {
+      report.fixes.push({ service: 'nginx', message: 'Stopped harmless missing favicon requests from polluting the NGINX error log.' });
+    }
 
     try {
       let config = fs.readFileSync(nginx.confPath, 'utf8');

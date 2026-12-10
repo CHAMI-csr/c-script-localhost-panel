@@ -259,6 +259,25 @@ class NginxInstaller extends EventEmitter {
     }
   }
 
+  /** Add a quiet response for the browser's automatic favicon request to an
+   * existing app-generated fallback server. This does not affect site vhosts. */
+  repairDefaultFaviconHandling() {
+    try {
+      if (!fs.existsSync(this.confPath)) return false;
+      const original = fs.readFileSync(this.confPath, 'utf8');
+      if (/location\s*=\s*\/favicon\.ico\s*\{/i.test(original)) return false;
+      const fallback = /(server_name\s+(?:_|localhost)\s*;[\s\S]*?)(\s+location\s+\/\s*\{)/i;
+      if (!fallback.test(original)) return false;
+      const block = `\n\n        # Ignore the fallback page's automatic browser favicon request.\n        location = /favicon.ico {\n            access_log off;\n            log_not_found off;\n            return 204;\n        }\n`;
+      const updated = original.replace(fallback, `$1${block}$2`);
+      fs.writeFileSync(this.confPath, updated, 'utf8');
+      return true;
+    } catch (error) {
+      console.warn('[NginxInstaller] Could not repair fallback favicon handling:', error.message);
+      return false;
+    }
+  }
+
   /**
    * Setup standard, high-performance development nginx.conf with vhosts support
    */
@@ -292,6 +311,14 @@ http {
     server {
         listen 127.0.0.1:80 default_server;
         server_name _;
+
+        # Browsers request this automatically. Avoid a misleading file-not-found error
+        # when the unmatched-host fallback page has no application favicon.
+        location = /favicon.ico {
+            access_log off;
+            log_not_found off;
+            return 204;
+        }
 
         location / {
             default_type text/html;

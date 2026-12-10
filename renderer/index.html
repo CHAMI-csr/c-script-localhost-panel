@@ -993,7 +993,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.20</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.21</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -2105,7 +2105,7 @@ DESCRIBE tablename;"></textarea>
                 </div>
               </div>
               <div style="display:flex;gap:6px" id="mysql-installer-actions">
-                <button class="btn btn-sm btn-accent" onclick="downloadMysqlAction()" id="btn-dl-mysql" style="font-size:11px;font-weight:700"><svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Install Standalone MariaDB (86MB)</button>
+                <button class="btn btn-sm btn-accent" onclick="downloadMysqlAction()" id="btn-dl-mysql" style="font-size:11px;font-weight:700"><svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Install Standalone MariaDB</button>
               </div>
             </div>
 
@@ -2121,9 +2121,23 @@ DESCRIBE tablename;"></textarea>
               </div>
             </div>
 
+            <div id="mysql-version-manager" style="display:none;margin-top:10px;padding:10px;background:var(--bg1);border-radius:4px;border:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+                <div>
+                  <div id="mysql-update-summary" style="font-size:12px;font-weight:600;color:var(--text1)">Checking MariaDB versions…</div>
+                  <div id="mysql-update-note" style="font-size:11px;color:var(--text3);margin-top:3px">Updates require a successful full database backup.</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  <select class="input" id="mysql-version-select" style="width:175px;height:30px;font-size:11px" aria-label="MariaDB update version"></select>
+                  <button class="btn btn-sm" id="btn-refresh-mysql-versions" onclick="refreshMysqlVersionsAction()">Refresh versions</button>
+                  <button class="btn btn-sm btn-accent" id="btn-update-mysql" onclick="updateMysqlVersionAction()">Update</button>
+                </div>
+              </div>
+            </div>
+
             <div id="mysql-download-progress-wrap" style="display:none;margin-top:12px;padding:10px;background:var(--bg1);border-radius:4px;border:1px solid var(--border)">
               <div style="display:flex;justify-content:space-between;font-size:11px;color:#eab308;margin-bottom:6px">
-                <span id="mysql-dl-status-text">Downloading official MariaDB 11.4 LTS (~86MB)…</span>
+                <span id="mysql-dl-status-text">Preparing official MariaDB download…</span>
                 <span id="mysql-dl-percent-text" style="font-weight:700">0%</span>
               </div>
               <div style="height:6px;background:var(--bg2);border-radius:3px;overflow:hidden">
@@ -2164,7 +2178,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.20</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.21</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2232,7 +2246,7 @@ DESCRIBE tablename;"></textarea>
               <svg class="tab-icon-svg" style="color:#eab308;width:16px;height:16px;margin:0" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>MySQL / MariaDB Server
             </div>
             <div style="font-size:12px;color:var(--text3);line-height:1.5">
-              Native Windows MySQL service detection (Port 3306) and 1-click portable MariaDB 11.4 LTS with complete database manager &amp; ER diagram tool.
+              Native Windows MySQL service detection (Port 3306), selectable stable MariaDB versions, safe managed updates, and a complete database manager &amp; ER diagram tool.
             </div>
           </div>
 
@@ -2327,7 +2341,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.20</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.21</div>
         </div>
       </div>
     </div>
@@ -3754,15 +3768,27 @@ function switchPanel(panel) {
 // ══════════════════════════════════════════════════════════
 let currentDashboardServices = [];
 let dashboardHealthCheckRunning = false;
+let dashboardDatabaseInfo = null;
+let dashboardDatabaseInfoTime = 0;
+
+async function getDashboardDatabaseInfo(force = false) {
+  if (!force && dashboardDatabaseInfo && Date.now() - dashboardDatabaseInfoTime < 5 * 60 * 1000) return dashboardDatabaseInfo;
+  dashboardDatabaseInfo = await getDashboardDatabaseInfo(false);
+  dashboardDatabaseInfoTime = Date.now();
+  return dashboardDatabaseInfo;
+}
 
 async function refreshDashboardServiceHealth() {
   if (dashboardHealthCheckRunning) return;
   dashboardHealthCheckRunning = true;
   try {
-    const list = await api.services.list();
+    const [list, databaseInfo] = await Promise.all([
+      api.services.list(),
+      api.mysqlInstaller.getInfo().catch(() => null)
+    ]);
     currentDashboardServices = Array.isArray(list) ? list : [];
     renderDashboardServices(currentDashboardServices);
-    updateDashboardStats(currentDashboardServices);
+    updateDashboardStats(currentDashboardServices, databaseInfo);
   } catch (err) {
     console.error('Service health check failed:', err);
   } finally {
@@ -3772,10 +3798,13 @@ async function refreshDashboardServiceHealth() {
 
 async function loadDashboardServices(notify = false) {
   try {
-    const list = await api.services.list();
+    const [list, databaseInfo] = await Promise.all([
+      api.services.list(),
+      getDashboardDatabaseInfo(true)
+    ]);
     currentDashboardServices = Array.isArray(list) ? list : [];
     renderDashboardServices(currentDashboardServices);
-    updateDashboardStats(currentDashboardServices);
+    updateDashboardStats(currentDashboardServices, databaseInfo);
     await renderDashboardSites();
     if (notify) toast('Services refreshed', 'info');
   } catch (err) {
@@ -3784,7 +3813,7 @@ async function loadDashboardServices(notify = false) {
   }
 }
 
-function updateDashboardStats(services) {
+function updateDashboardStats(services, databaseInfo = null) {
   const runningServices = services.filter(s => s.status === 'running');
   const countEl = document.getElementById('dash-stat-services-val');
   const countSub = document.getElementById('dash-stat-services-sub');
@@ -3825,7 +3854,9 @@ function updateDashboardStats(services) {
   if (mysql && dbVal && dbSub) {
     dbVal.textContent = `${mysql.displayName || mysql.name} (${mysql.status === 'running' ? 'Active' : 'Stopped'})`;
     dbVal.style.color = mysql.status === 'running' ? 'var(--orange)' : 'var(--text3)';
-    dbSub.textContent = mysql.status === 'running' ? `Port :${mysql.port} listening` : 'Database server stopped';
+    dbSub.textContent = databaseInfo?.installedVersion
+      ? `MariaDB ${databaseInfo.installedVersion} · Port :${mysql.port}${databaseInfo.updateAvailable ? ` · ${databaseInfo.latestVersion} available` : ''}`
+      : (mysql.status === 'running' ? `Port :${mysql.port} listening` : 'Database server stopped');
   }
 
   // Sync sidebar footer status pills
@@ -9573,6 +9604,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.21': [
+    {
+      iconColor: '#eab308',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>',
+      title: 'MariaDB Version Manager',
+      desc: 'View installed and latest stable MariaDB versions, refresh the official catalog, and select a supported version to install or update.'
+    },
+    {
+      iconColor: '#10b981',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>',
+      title: 'Backup-Protected Updates',
+      desc: 'Every managed update requires a verified full database backup and preserves database data, configuration, routines, triggers, events, and backup files.'
+    },
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>',
+      title: 'Verified Runtime Rollback',
+      desc: 'Downloaded and running versions are verified, unsafe downgrades and external services are blocked, and the previous runtime is restored if startup or validation fails.'
+    }
+  ],
   '1.2.20': [
     {
       iconColor: '#10b981',
@@ -10080,7 +10131,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.20';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.21';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10108,7 +10159,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.20';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.21';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');
@@ -10873,6 +10924,8 @@ async function stopPhpMyAdmin() {
 // ══════════════════════════════════════════════════════════
 // STANDALONE MYSQL / MARIADB DATABASE DOWNLOADER & MANAGER
 // ══════════════════════════════════════════════════════════
+let mysqlVersionInfo = null;
+
 async function loadMysqlInstallerInfo() {
   const pill = document.getElementById('mysql-status-pill');
   const verText = document.getElementById('mysql-version-text');
@@ -10886,6 +10939,8 @@ async function loadMysqlInstallerInfo() {
   try {
     const info = await api.mysqlInstaller.getInfo();
     if (!info) return;
+    mysqlVersionInfo = info;
+    renderMysqlVersionManager(info);
 
     if (info.status === 'running') {
       pill.style.background = 'rgba(63,207,142,0.15)';
@@ -10917,7 +10972,7 @@ async function loadMysqlInstallerInfo() {
         btnDl.onclick = () => reinstallServiceAction('mysql');
       } else {
         btnDl.style.display = 'inline-block';
-        btnDl.innerHTML = '<svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Install Standalone MariaDB (86MB)';
+        btnDl.innerHTML = '<svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Install Standalone MariaDB';
       }
     }
   } catch (e) {
@@ -10925,17 +10980,135 @@ async function loadMysqlInstallerInfo() {
   }
 }
 
-async function downloadMysqlAction() {
+function compareMariaDbVersions(a, b) {
+  const left = String(a || '').split('.').map(Number);
+  const right = String(b || '').split('.').map(Number);
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] || 0) - (right[i] || 0);
+    if (difference) return difference;
+  }
+  return 0;
+}
+
+function renderMysqlVersionManager(info) {
+  const manager = document.getElementById('mysql-version-manager');
+  const summary = document.getElementById('mysql-update-summary');
+  const note = document.getElementById('mysql-update-note');
+  const select = document.getElementById('mysql-version-select');
+  const updateButton = document.getElementById('btn-update-mysql');
+  if (!manager || !summary || !note || !select || !updateButton) return;
+  manager.style.display = 'block';
+  const versions = Array.isArray(info.availableVersions) ? info.availableVersions : [];
+
+  if (info.mode === 'system_service' && !info.managedUpdateSupported) {
+    summary.textContent = `Detected system database${info.installedVersion ? ` · Version ${info.installedVersion}` : ''}`;
+    note.textContent = 'Version is displayed here, but externally managed Windows services must be updated by their own installer.';
+    select.innerHTML = '';
+    select.disabled = true;
+    updateButton.disabled = true;
+    updateButton.textContent = 'External service';
+    return;
+  }
+
+  const eligible = info.standaloneInstalled
+    ? versions.filter(item => !info.installedVersion || compareMariaDbVersions(item.version, info.installedVersion) > 0)
+    : versions;
+  select.innerHTML = eligible.map(item => `<option value="${escAttr(item.version)}">${escHtml(item.label || `MariaDB ${item.version}`)}</option>`).join('');
+  select.disabled = eligible.length === 0;
+  updateButton.disabled = eligible.length === 0;
+
+  if (info.standaloneInstalled) {
+    summary.textContent = `Installed: MariaDB ${info.installedVersion || 'Unknown'} · Latest stable: ${info.latestVersion || 'Unavailable'}`;
+    note.textContent = eligible.length
+      ? 'Select a newer stable version. A complete logical backup is mandatory and the old runtime is retained until validation succeeds.'
+      : 'MariaDB is up to date. Downgrades are intentionally blocked to protect database files.';
+    updateButton.textContent = info.updateAvailable ? 'Update to selected' : 'Up to date';
+  } else {
+    summary.textContent = `Latest stable: MariaDB ${info.latestVersion || 'Unavailable'}`;
+    note.textContent = 'Select an official stable MariaDB version to install.';
+    updateButton.textContent = 'Install selected';
+  }
+  if (info.versionSource === 'fallback' && info.versionCheckWarning) {
+    note.textContent += ` Live version check unavailable: ${info.versionCheckWarning}`;
+  }
+}
+
+async function refreshMysqlVersionsAction() {
+  const button = document.getElementById('btn-refresh-mysql-versions');
+  if (button) { button.disabled = true; button.textContent = 'Checking…'; }
+  try {
+    const result = await api.mysqlInstaller.getVersions(true);
+    if (!result?.success) throw new Error(result?.error || 'Version check failed.');
+    await loadMysqlInstallerInfo();
+    toast(result.source === 'official' ? 'MariaDB stable versions refreshed.' : 'Could not reach the live catalog; showing the verified fallback version.', result.source === 'official' ? 'success' : 'warn');
+  } catch (error) {
+    toast(`MariaDB version check failed: ${error.message}`, 'error');
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Refresh versions'; }
+  }
+}
+
+async function updateMysqlVersionAction() {
+  const select = document.getElementById('mysql-version-select');
+  const version = select?.value;
+  if (!version) { toast('No MariaDB version is available to install.', 'warn'); return; }
+  if (!mysqlVersionInfo?.standaloneInstalled) {
+    await downloadMysqlAction(version);
+    return;
+  }
+  if (!mysqlVersionInfo.managedUpdateSupported) {
+    toast('This Windows service is externally managed and cannot be updated by the app.', 'warn');
+    return;
+  }
+  if (!confirm(`Update MariaDB ${mysqlVersionInfo.installedVersion || ''} to ${version}?\n\nThe app will first create and verify a complete database backup. The update will be cancelled if backup, download, verification, shutdown, or startup fails.`)) return;
+
+  const button = document.getElementById('btn-update-mysql');
+  const wrap = document.getElementById('mysql-download-progress-wrap');
+  const statusTxt = document.getElementById('mysql-dl-status-text');
+  const bar = document.getElementById('mysql-dl-bar');
+  const percTxt = document.getElementById('mysql-dl-percent-text');
+  if (button) { button.disabled = true; button.textContent = 'Updating…'; }
+  if (wrap) wrap.style.display = 'block';
+  if (bar) bar.style.width = '0%';
+  if (percTxt) percTxt.textContent = '';
+  const cleanupListener = api.mysqlInstaller.onInstallProgress((type, data) => {
+    if (type === 'download' && data.percent !== undefined) {
+      if (bar) bar.style.width = `${data.percent}%`;
+      if (percTxt) percTxt.textContent = `${data.percent}%`;
+    }
+    if (data?.message && statusTxt) statusTxt.textContent = data.message;
+  });
+  try {
+    const result = await api.mysqlInstaller.update({
+      version,
+      user: document.getElementById('s-mysql-user')?.value || 'root',
+      password: document.getElementById('s-mysql-pass')?.value || ''
+    });
+    if (!result?.success) throw new Error(result?.error || 'MariaDB update failed.');
+    toast(`MariaDB ${result.version} installed successfully. Backup: ${result.backupPath}`, 'success');
+    await Promise.all([loadMysqlInstallerInfo(), loadDashboardServices(false), checkMySQLStatus()]);
+  } catch (error) {
+    toast(`MariaDB update cancelled: ${error.message}`, 'error');
+    await loadMysqlInstallerInfo();
+  } finally {
+    cleanupListener();
+    if (wrap) wrap.style.display = 'none';
+    if (button) button.disabled = false;
+  }
+}
+
+async function downloadMysqlAction(selectedVersion = null) {
   const wrap = document.getElementById('mysql-download-progress-wrap');
   const statusTxt = document.getElementById('mysql-dl-status-text');
   const percTxt = document.getElementById('mysql-dl-percent-text');
   const bar = document.getElementById('mysql-dl-bar');
   const btn = document.getElementById('btn-dl-mysql');
+  const version = selectedVersion || document.getElementById('mysql-version-select')?.value || mysqlVersionInfo?.latestVersion || null;
 
   if (btn) { btn.disabled = true; btn.innerText = 'Installing…'; }
   if (wrap) wrap.style.display = 'block';
 
-  toast('Downloading MariaDB 11.4 LTS from archive.mariadb.org (~86MB)...', 'info');
+  toast(`Downloading MariaDB ${version || 'stable'} from the official archive...`, 'info');
 
   const cleanupListener = api.mysqlInstaller.onInstallProgress((type, data) => {
     if (type === 'download' && data.percent !== undefined) {
@@ -10943,18 +11116,17 @@ async function downloadMysqlAction() {
       if (percTxt) percTxt.innerText = data.percent + '%';
       const mbRec = (data.receivedBytes / 1048576).toFixed(1);
       const mbTot = (data.totalBytes / 1048576).toFixed(1);
-      if (statusTxt) statusTxt.innerText = `Downloading official MariaDB 11.4 LTS... (${mbRec} MB / ${mbTot} MB)`;
+      if (statusTxt) statusTxt.innerText = `Downloading official MariaDB ${version || 'stable'}... (${mbRec} MB / ${mbTot} MB)`;
     } else if (type === 'status' && data.message) {
       if (statusTxt) statusTxt.innerText = data.message;
     }
   });
 
   try {
-    const res = await api.mysqlInstaller.download();
+    const res = await api.mysqlInstaller.download(version);
     cleanupListener();
     if (res.success) {
-      toast('Standalone MariaDB installed and configured successfully!', 'success');
-      await loadMysqlInstallerInfo();
+      toast(`Standalone MariaDB ${version || ''} installed and configured successfully!`, 'success');
       await checkMySQLStatus();
     } else {
       toast(`Failed to install MySQL/MariaDB: ${res.error}`, 'error');
@@ -10964,7 +11136,8 @@ async function downloadMysqlAction() {
     toast(`Error: ${err.message}`, 'error');
   } finally {
     if (wrap) wrap.style.display = 'none';
-    if (btn) { btn.disabled = false; btn.innerHTML = '<svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Install Standalone MariaDB (86MB)'; }
+    if (btn) btn.disabled = false;
+    await loadMysqlInstallerInfo();
   }
 }
 

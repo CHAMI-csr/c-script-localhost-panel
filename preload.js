@@ -80,8 +80,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // ── MySQL / MariaDB Installer ──────────────────────────────────────────────
   mysqlInstaller: {
     getInfo: () => ipcRenderer.invoke('mysql-installer:info'),
+    getVersions: (force = false) => ipcRenderer.invoke('mysql-installer:versions', force),
     openConfig: () => ipcRenderer.invoke('mysql-installer:open-config'),
-    download: () => ipcRenderer.invoke('mysql-installer:download'),
+    download: (version = null) => ipcRenderer.invoke('mysql-installer:download', version),
+    update: (options) => ipcRenderer.invoke('mysql-installer:update', options),
     start: () => ipcRenderer.invoke('mysql-installer:start'),
     stop: () => ipcRenderer.invoke('mysql-installer:stop'),
     restart: () => ipcRenderer.invoke('mysql-installer:restart'),

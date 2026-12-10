@@ -1979,11 +1979,27 @@ ipcMain.handle('mysql-installer:open-config', async () => {
     : { success: true, path: configPath };
 });
 
-ipcMain.handle('mysql-installer:download', async () => {
+ipcMain.handle('mysql-installer:versions', async (_event, force = false) => {
+  return mysqlInstaller ? mysqlInstaller.getAvailableVersions(Boolean(force)) : { success: false, versions: [], error: 'MysqlInstaller not ready' };
+});
+
+ipcMain.handle('mysql-installer:download', async (_event, version = null) => {
   if (!mysqlInstaller) return { success: false, error: 'MysqlInstaller not ready' };
-  const res = await mysqlInstaller.downloadAndInstall();
+  const res = await mysqlInstaller.downloadAndInstall(version);
   if (logManager) {
     logManager.log('MySQL', res.success ? `MySQL/MariaDB installed to ${res.exePath}` : `MySQL download failed: ${res.error}`, res.success ? 'success' : 'error');
+  }
+  return res;
+});
+
+ipcMain.handle('mysql-installer:update', async (_event, options = {}) => {
+  if (!mysqlInstaller) return { success: false, error: 'MysqlInstaller not ready' };
+  const res = await mysqlInstaller.updateStandalone(options.version, { user: options.user, password: options.password });
+  if (logManager) {
+    const detail = res.success
+      ? `MariaDB updated from ${res.previousVersion || 'an earlier version'} to ${res.version}. Backup: ${res.backupPath}`
+      : `MariaDB update cancelled or failed: ${res.error}`;
+    logManager.log(res.success ? 'MySQL' : 'Application Error', detail, res.success ? 'success' : 'error');
   }
   return res;
 });

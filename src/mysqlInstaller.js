@@ -13,7 +13,10 @@ const { spawn, exec, execFile } = require('child_process');
 const { EventEmitter } = require('events');
 
 const MARIADB_VERSION = '11.4.3';
-const MARIADB_DOWNLOAD_URL = `https://archive.mariadb.org/mariadb-${MARIADB_VERSION}/winx64-packages/mariadb-${MARIADB_VERSION}-winx64.zip`;
+const MARIADB_ARCHIVE_URL = 'https://archive.mariadb.org/';
+const VERSION_CACHE_MS = 6 * 60 * 60 * 1000;
+const MARIADB_DOWNLOAD_URL = version => `${MARIADB_ARCHIVE_URL}mariadb-${version}/winx64-packages/mariadb-${version}-winx64.zip`;
+const FALLBACK_VERSIONS = [{ version: MARIADB_VERSION, branch: '11.4', label: `MariaDB ${MARIADB_VERSION} LTS` }];
 
 class MysqlInstaller extends EventEmitter {
   constructor() {
@@ -28,6 +31,8 @@ class MysqlInstaller extends EventEmitter {
     this.confPath = path.join(this.baseDir, 'my.ini');
     this.ownedProcess = null;
     this.ownedWindowsService = null;
+    this.backupDir = path.join(this.baseDir, 'backups');
+    this._versionCache = null;
 
     this._ensureDir(this.baseDir);
   }
@@ -49,6 +54,86 @@ class MysqlInstaller extends EventEmitter {
     if (fs.existsSync(this.exePath)) return this.exePath;
     if (fs.existsSync(this.mariadbExe)) return this.mariadbExe;
     return null;
+  }
+
+  _compareVersions(a, b) {
+    const left = String(a || '').split('.').map(Number);
+    const right = String(b || '').split('.').map(Number);
+    for (let i = 0; i < Math.max(left.length, right.length); i++) {
+      const difference = (left[i] || 0) - (right[i] || 0);
+      if (difference) return difference;
+    }
+    return 0;
+  }
+
+  _capture(file, args = [], options = {}) {
+    return new Promise(resolve => {
+      execFile(file, args, { windowsHide: true, timeout: 15000, ...options }, (error, stdout, stderr) => resolve({
+        success: !error,
+        output: String(stdout || stderr || error?.message || '').trim(),
+        error: error?.message || null
+      }));
+    });
+  }
+
+  async getInstalledVersion(exePath = this.getEffectiveExe()) {
+    if (!exePath || !fs.existsSync(exePath)) return null;
+    const result = await this._capture(exePath, ['--version']);
+    const match = result.output.match(/(?:Distrib\s+|Ver\s+)?(\d+\.\d+\.\d+)(?:-MariaDB)?/i);
+    return match ? match[1] : null;
+  }
+
+  _fetchText(url) {
+    return new Promise((resolve, reject) => {
+      const request = https.get(url, { headers: { 'User-Agent': 'C-Script-LocalHost-Panel' } }, response => {
+        if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+          response.resume();
+          return this._fetchText(new URL(response.headers.location, url).toString()).then(resolve, reject);
+        }
+        if (response.statusCode !== 200) {
+          response.resume();
+          return reject(new Error(`MariaDB version service returned HTTP ${response.statusCode}`));
+        }
+        let body = '';
+        response.setEncoding('utf8');
+        response.on('data', chunk => {
+          if (body.length < 2 * 1024 * 1024) body += chunk;
+        });
+        response.on('end', () => resolve(body));
+      });
+      request.setTimeout(12000, () => request.destroy(new Error('MariaDB version check timed out')));
+      request.on('error', reject);
+    });
+  }
+
+  async getAvailableVersions(force = false) {
+    if (!force && this._versionCache && Date.now() - this._versionCache.time < VERSION_CACHE_MS) {
+      return this._versionCache.value;
+    }
+    try {
+      const html = await this._fetchText(MARIADB_ARCHIVE_URL);
+      const found = [...html.matchAll(/href=["']mariadb-(\d+\.\d+\.\d+)\/["']/gi)].map(match => match[1]);
+      const latestByBranch = new Map();
+      for (const version of found) {
+        const [major, minor] = version.split('.').map(Number);
+        if (major < 11 || (major === 11 && minor < 4)) continue;
+        const branch = `${major}.${minor}`;
+        const current = latestByBranch.get(branch);
+        if (!current || this._compareVersions(version, current) > 0) latestByBranch.set(branch, version);
+      }
+      const versions = [...latestByBranch.entries()]
+        .map(([branch, version]) => ({ version, branch, label: `MariaDB ${version}` }))
+        .sort((a, b) => this._compareVersions(b.version, a.version))
+        .slice(0, 8);
+      if (!versions.length) throw new Error('No supported stable Windows versions were found');
+      const value = { success: true, versions, latestVersion: versions[0].version, source: 'official', error: null };
+      this._versionCache = { time: Date.now(), value };
+      return value;
+    } catch (error) {
+      const value = { success: true, versions: FALLBACK_VERSIONS, latestVersion: MARIADB_VERSION, source: 'fallback', error: error.message };
+      this._versionCache = { time: Date.now(), value };
+      return value;
+    }
   }
 
   /**
@@ -117,6 +202,15 @@ class MysqlInstaller extends EventEmitter {
     });
   }
 
+  async isManagedRuntimeActive() {
+    if (!await this.checkPort(3306)) return false;
+    if (process.platform !== 'win32') return Boolean(this.ownedProcess);
+    const escapedRoot = this.baseDir.replace(/'/g, "''");
+    const script = `Get-CimInstance Win32_Process | Where-Object { ($_.Name -ieq 'mysqld.exe' -or $_.Name -ieq 'mariadbd.exe') -and $_.ExecutablePath -and $_.ExecutablePath.StartsWith('${escapedRoot}', [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 -ExpandProperty ProcessId`;
+    const result = await this._capture('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 7000 });
+    return result.success && /^\d+$/.test(result.output.trim());
+  }
+
   /**
    * Get full MySQL/MariaDB status and installation info
    */
@@ -125,6 +219,16 @@ class MysqlInstaller extends EventEmitter {
     const winService = await this.getWindowsService();
     const standaloneInstalled = this.isStandaloneInstalled();
     const standaloneRunning = await this.isProcessRunning();
+    const serviceExeMatch = String(winService?.pathName || '').match(/^\s*"([^"]+\.exe)"|^\s*([^\s]+\.exe)/i);
+    const serviceExePath = serviceExeMatch?.[1] || serviceExeMatch?.[2] || null;
+    const detectedExe = winService ? serviceExePath : (standaloneInstalled ? this.getEffectiveExe() : null);
+    const [installedVersion, catalog] = await Promise.all([
+      detectedExe ? this.getInstalledVersion(detectedExe) : Promise.resolve(null),
+      this.getAvailableVersions()
+    ]);
+    const latestVersion = installedVersion && this._compareVersions(installedVersion, catalog.latestVersion) > 0
+      ? installedVersion
+      : catalog.latestVersion;
 
     let mode = 'none';
     let status = 'stopped';
@@ -133,11 +237,11 @@ class MysqlInstaller extends EventEmitter {
     if (winService && winService.isRunning) {
       mode = 'system_service';
       status = 'running';
-      versionLabel = `${winService.displayName} (Port 3306)`;
+      versionLabel = `${winService.displayName}${installedVersion ? ` ${installedVersion}` : ''} (Port 3306)`;
     } else if (standaloneInstalled && (standaloneRunning || isPortOpen)) {
       mode = 'standalone';
       status = 'running';
-      versionLabel = `MariaDB ${MARIADB_VERSION} (Standalone / Port 3306)`;
+      versionLabel = `MariaDB ${installedVersion || 'Unknown'} (Standalone / Port 3306)`;
     } else if (isPortOpen) {
       mode = 'active_port';
       status = 'running';
@@ -145,11 +249,11 @@ class MysqlInstaller extends EventEmitter {
     } else if (winService) {
       mode = 'system_service';
       status = 'stopped';
-      versionLabel = `${winService.displayName} (Stopped)`;
+      versionLabel = `${winService.displayName}${installedVersion ? ` ${installedVersion}` : ''} (Stopped)`;
     } else if (standaloneInstalled) {
       mode = 'standalone';
       status = 'stopped';
-      versionLabel = `MariaDB ${MARIADB_VERSION} (Standalone - Stopped)`;
+      versionLabel = `MariaDB ${installedVersion || 'Unknown'} (Standalone - Stopped)`;
     }
 
     return {
@@ -164,8 +268,15 @@ class MysqlInstaller extends EventEmitter {
       baseDir: this.baseDir,
       dataDir: this.dataDir,
       confPath: this.confPath,
-      downloadUrl: MARIADB_DOWNLOAD_URL,
-      targetVersion: `MariaDB ${MARIADB_VERSION} LTS (MySQL Compatible)`
+      installedVersion,
+      latestVersion,
+      availableVersions: catalog.versions,
+      versionSource: catalog.source,
+      versionCheckWarning: catalog.error,
+      updateAvailable: Boolean(standaloneInstalled && mode !== 'system_service' && installedVersion && latestVersion && this._compareVersions(latestVersion, installedVersion) > 0),
+      managedUpdateSupported: standaloneInstalled && mode !== 'system_service',
+      downloadUrl: MARIADB_DOWNLOAD_URL(latestVersion || MARIADB_VERSION),
+      targetVersion: `MariaDB ${latestVersion || MARIADB_VERSION} (MySQL Compatible)`
     };
   }
 
@@ -206,18 +317,21 @@ default-character-set=utf8mb4
   /**
    * Download and install standalone MariaDB/MySQL
    */
-  async downloadAndInstall() {
-    const tempZip = path.join(os.tmpdir(), `mariadb_${MARIADB_VERSION}_${Date.now()}.zip`);
+  async downloadAndInstall(requestedVersion = null) {
+    const catalog = await this.getAvailableVersions();
+    const version = requestedVersion || catalog.latestVersion || MARIADB_VERSION;
+    if (!/^\d+\.\d+\.\d+$/.test(version)) return { success: false, error: 'Invalid MariaDB version.' };
+    const tempZip = path.join(os.tmpdir(), `mariadb_${version}_${Date.now()}.zip`);
     const tempExtract = path.join(os.tmpdir(), `mariadb_ext_${Date.now()}`);
 
-    this.emit('install-status', { stage: 'downloading', message: `Downloading MariaDB ${MARIADB_VERSION} LTS (~86MB)...` });
+    this.emit('install-status', { stage: 'downloading', message: `Downloading MariaDB ${version} from the official archive...` });
 
     try {
       // 1. Download official ZIP
-      await this._downloadFile(MARIADB_DOWNLOAD_URL, tempZip);
+      await this._downloadFile(MARIADB_DOWNLOAD_URL(version), tempZip);
 
       // 2. Extract ZIP
-      this.emit('install-status', { stage: 'extracting', message: `Extracting MariaDB ${MARIADB_VERSION}...` });
+      this.emit('install-status', { stage: 'extracting', message: `Extracting MariaDB ${version}...` });
       this._ensureDir(tempExtract);
       await this._extractZip(tempZip, tempExtract);
 
@@ -233,6 +347,10 @@ default-character-set=utf8mb4
           break;
         }
       }
+
+      const stagedExe = [path.join(srcDir, 'bin', 'mariadbd.exe'), path.join(srcDir, 'bin', 'mysqld.exe')].find(file => fs.existsSync(file));
+      const stagedVersion = await this.getInstalledVersion(stagedExe);
+      if (stagedVersion !== version) throw new Error('The downloaded MariaDB package failed executable version verification.');
 
       // 3. Move files to baseDir
       this._ensureDir(this.baseDir);
@@ -256,7 +374,7 @@ default-character-set=utf8mb4
 
       return {
         success: true,
-        version: `MariaDB ${MARIADB_VERSION}`,
+        version: `MariaDB ${version}`,
         exePath: this.getEffectiveExe(),
         dataDir: this.dataDir
       };
@@ -264,6 +382,165 @@ default-character-set=utf8mb4
       try { if (fs.existsSync(tempZip)) fs.unlinkSync(tempZip); } catch (e) {}
       try { if (fs.existsSync(tempExtract)) fs.rmSync(tempExtract, { recursive: true, force: true }); } catch (e) {}
       return { success: false, error: err.message };
+    }
+  }
+
+  async createLogicalBackup(credentials = {}) {
+    if (!this.isStandaloneInstalled()) return { success: false, error: 'Only the app-managed standalone MariaDB installation can be updated.' };
+    if (!await this.checkPort(3306)) return { success: false, error: 'Start MariaDB before updating so a verified backup can be created.' };
+    const dumpExe = [path.join(this.binDir, 'mariadb-dump.exe'), path.join(this.binDir, 'mysqldump.exe')].find(file => fs.existsSync(file));
+    if (!dumpExe) return { success: false, error: 'The MariaDB backup tool is missing. Repair the current installation before updating.' };
+    this._ensureDir(this.backupDir);
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const backupPath = path.join(this.backupDir, `before-update-${stamp}.sql`);
+    const args = [
+      '--host=127.0.0.1', '--port=3306', `--user=${credentials.user || 'root'}`,
+      '--all-databases', '--single-transaction', '--routines', '--events', '--triggers', '--hex-blob'
+    ];
+    const env = { ...process.env };
+    if (credentials.password) env.MYSQL_PWD = String(credentials.password);
+    this.emit('install-status', { stage: 'backup', message: 'Creating a complete database backup before the update...' });
+    const result = await new Promise(resolve => {
+      let settled = false;
+      const finish = value => { if (!settled) { settled = true; resolve(value); } };
+      const output = fs.createWriteStream(backupPath, { flags: 'wx' });
+      const child = spawn(dumpExe, args, { windowsHide: true, env, stdio: ['ignore', 'pipe', 'pipe'] });
+      let stderr = '';
+      child.stdout.pipe(output);
+      child.stderr.on('data', chunk => { if (stderr.length < 16000) stderr += chunk; });
+      child.once('error', error => finish({ success: false, error: error.message }));
+      output.once('error', error => {
+        try { child.kill(); } catch (_) {}
+        finish({ success: false, error: error.message });
+      });
+      child.once('close', code => {
+        if (code !== 0) return finish({ success: false, error: stderr.trim() || `Backup tool exited with code ${code}` });
+        if (output.writableFinished) finish({ success: true });
+        else output.once('finish', () => finish({ success: true }));
+      });
+    });
+    let valid = false;
+    try { valid = result.success && fs.statSync(backupPath).size > 64; } catch (_) {}
+    if (!valid) {
+      try { fs.unlinkSync(backupPath); } catch (_) {}
+      return { success: false, error: result.error || 'The database backup was empty. The update was cancelled.' };
+    }
+    return { success: true, backupPath };
+  }
+
+  async _stopForUpdate(credentials = {}) {
+    if (this.ownedProcess || this.ownedWindowsService) return this.stop();
+    const adminExe = [path.join(this.binDir, 'mariadb-admin.exe'), path.join(this.binDir, 'mysqladmin.exe')].find(file => fs.existsSync(file));
+    if (!adminExe) return { success: false, error: 'The MariaDB shutdown tool is missing; update cancelled without changing files.' };
+    const env = { ...process.env };
+    if (credentials.password) env.MYSQL_PWD = String(credentials.password);
+    const shutdown = await this._capture(adminExe, [
+      `--defaults-file=${this.confPath}`, '--host=127.0.0.1', '--port=3306',
+      `--user=${credentials.user || 'root'}`, 'shutdown'
+    ], { env, timeout: 15000 });
+    if (!shutdown.success) return { success: false, error: shutdown.output || 'MariaDB rejected the safe shutdown request.' };
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (!await this.checkPort(3306)) return { success: true };
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    return { success: false, error: 'MariaDB did not stop within the safe update timeout.' };
+  }
+
+  async updateStandalone(requestedVersion, credentials = {}) {
+    if (!this.isStandaloneInstalled()) return { success: false, error: 'Install standalone MariaDB before using the updater.' };
+    const winService = await this.getWindowsService();
+    const serviceExeMatch = String(winService?.pathName || '').match(/^\s*"([^"]+\.exe)"|^\s*([^\s]+\.exe)/i);
+    const serviceExe = serviceExeMatch?.[1] || serviceExeMatch?.[2] || '';
+    const appRoot = `${path.resolve(this.baseDir).toLowerCase()}${path.sep}`;
+    if (winService?.isRunning && (!serviceExe || !path.resolve(serviceExe).toLowerCase().startsWith(appRoot))) {
+      return { success: false, error: 'Port 3306 is using an externally managed Windows service. Stop it and start the app-managed standalone MariaDB before updating.' };
+    }
+    if (!await this.isManagedRuntimeActive()) {
+      return { success: false, error: 'The app-managed standalone MariaDB must be running on port 3306 before it can be backed up and updated.' };
+    }
+    const currentVersion = await this.getInstalledVersion();
+    if (!/^\d+\.\d+\.\d+$/.test(String(requestedVersion || ''))) return { success: false, error: 'Select a valid MariaDB version.' };
+    if (currentVersion && this._compareVersions(requestedVersion, currentVersion) <= 0) {
+      return { success: false, error: `Select a version newer than MariaDB ${currentVersion}. Downgrades are not supported.` };
+    }
+
+    const backup = await this.createLogicalBackup(credentials);
+    if (!backup.success) return { ...backup, stage: 'backup' };
+
+    const tempZip = path.join(os.tmpdir(), `mariadb_update_${requestedVersion}_${Date.now()}.zip`);
+    const tempExtract = path.join(os.tmpdir(), `mariadb_update_ext_${Date.now()}`);
+    const rollbackDir = path.join(os.tmpdir(), `mariadb_runtime_rollback_${Date.now()}`);
+    let stopped = false;
+    let runtimeSwapped = false;
+    try {
+      this.emit('install-status', { stage: 'downloading', message: `Downloading MariaDB ${requestedVersion} update...` });
+      await this._downloadFile(MARIADB_DOWNLOAD_URL(requestedVersion), tempZip);
+      this._ensureDir(tempExtract);
+      await this._extractZip(tempZip, tempExtract);
+      const childDir = fs.readdirSync(tempExtract, { withFileTypes: true }).find(entry => entry.isDirectory() && /^mariadb-/i.test(entry.name));
+      const sourceDir = childDir ? path.join(tempExtract, childDir.name) : tempExtract;
+      const stagedExe = [path.join(sourceDir, 'bin', 'mariadbd.exe'), path.join(sourceDir, 'bin', 'mysqld.exe')].find(file => fs.existsSync(file));
+      const stagedVersion = await this.getInstalledVersion(stagedExe);
+      if (stagedVersion !== requestedVersion) throw new Error('The downloaded MariaDB runtime failed version verification.');
+
+      this.emit('install-status', { stage: 'stopping', message: 'Stopping MariaDB before replacing runtime files...' });
+      const stopResult = await this._stopForUpdate(credentials);
+      if (!stopResult.success || await this.checkPort(3306)) throw new Error(stopResult.error || 'MariaDB could not be stopped safely.');
+      stopped = true;
+
+      fs.mkdirSync(rollbackDir, { recursive: true });
+      const preserved = new Set(['data', 'my.ini', 'backups']);
+      for (const entry of fs.readdirSync(this.baseDir, { withFileTypes: true })) {
+        if (preserved.has(entry.name.toLowerCase())) continue;
+        fs.renameSync(path.join(this.baseDir, entry.name), path.join(rollbackDir, entry.name));
+      }
+      for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+        if (entry.name.toLowerCase() === 'data') continue;
+        fs.cpSync(path.join(sourceDir, entry.name), path.join(this.baseDir, entry.name), { recursive: true });
+      }
+      runtimeSwapped = true;
+
+      this.emit('install-status', { stage: 'starting', message: `Starting MariaDB ${requestedVersion}...` });
+      const startResult = await this.start();
+      if (!startResult.success) throw new Error(startResult.error || 'The updated MariaDB runtime did not start.');
+      stopped = false;
+
+      const upgradeExe = [path.join(this.binDir, 'mariadb-upgrade.exe'), path.join(this.binDir, 'mysql_upgrade.exe')].find(file => fs.existsSync(file));
+      if (upgradeExe) {
+        this.emit('install-status', { stage: 'upgrading', message: 'Upgrading MariaDB system tables...' });
+        const env = { ...process.env };
+        if (credentials.password) env.MYSQL_PWD = String(credentials.password);
+        const upgrade = await this._capture(upgradeExe, ['--host=127.0.0.1', '--port=3306', `--user=${credentials.user || 'root'}`, '--force'], { env, timeout: 120000 });
+        if (!upgrade.success) throw new Error(`System table upgrade failed: ${upgrade.output}`);
+      }
+      const verifiedVersion = await this.getInstalledVersion();
+      if (verifiedVersion !== requestedVersion || !await this.checkPort(3306)) {
+        throw new Error('MariaDB update validation failed after restart.');
+      }
+
+      this._versionCache = null;
+      try { fs.rmSync(rollbackDir, { recursive: true, force: true }); } catch (_) {}
+      this.emit('install-status', { stage: 'completed', message: `MariaDB ${requestedVersion} update completed.` });
+      return { success: true, previousVersion: currentVersion, version: requestedVersion, backupPath: backup.backupPath };
+    } catch (error) {
+      if (runtimeSwapped && fs.existsSync(rollbackDir)) {
+        try {
+          if (!stopped) await this.stop();
+          for (const entry of fs.readdirSync(this.baseDir, { withFileTypes: true })) {
+            if (['data', 'my.ini', 'backups'].includes(entry.name.toLowerCase())) continue;
+            fs.rmSync(path.join(this.baseDir, entry.name), { recursive: true, force: true });
+          }
+          for (const entry of fs.readdirSync(rollbackDir, { withFileTypes: true })) {
+            fs.renameSync(path.join(rollbackDir, entry.name), path.join(this.baseDir, entry.name));
+          }
+          await this.start();
+        } catch (_) {}
+      }
+      return { success: false, error: error.message, backupPath: backup.backupPath };
+    } finally {
+      try { fs.unlinkSync(tempZip); } catch (_) {}
+      try { fs.rmSync(tempExtract, { recursive: true, force: true }); } catch (_) {}
+      try { fs.rmSync(rollbackDir, { recursive: true, force: true }); } catch (_) {}
     }
   }
 

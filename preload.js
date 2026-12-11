@@ -314,6 +314,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     searchNpm: (query) => ipcRenderer.invoke('node-ecosystem:npm-search', query),
     manageNpm: (data) => ipcRenderer.invoke('node-ecosystem:npm-manage', data),
     start: (id) => ipcRenderer.invoke('node-ecosystem:start', id),
+    runScript: (id, scriptName) => ipcRenderer.invoke('node-ecosystem:run-script', id, scriptName),
+    openPreview: (id) => ipcRenderer.invoke('node-ecosystem:open-preview', id),
     stop: (id) => ipcRenderer.invoke('node-ecosystem:stop', id),
     status: (id) => ipcRenderer.invoke('node-ecosystem:status-one', id),
     logs: (id) => ipcRenderer.invoke('node-ecosystem:logs', id),

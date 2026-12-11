@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const net = require('net');
 const RuntimeManager = require('./RuntimeManager');
 const ProjectScanner = require('./ProjectScanner');
 const ProcessRunner = require('./ProcessRunner');
@@ -68,11 +69,14 @@ class NodeEcosystemController {
   }
 
   listProjects() {
-    return this.state.projects.map(project => ({
-      ...project,
-      runtime: this.processRunner.getStatus(project.id),
-      tunnel: this.networkManager.tunnels.get(project.id)?.url || null
-    }));
+    return this.state.projects.map(project => {
+      try { this._refreshProjectMetadata(project); } catch (_) {}
+      return {
+        ...project,
+        runtime: this.processRunner.getStatus(project.id),
+        tunnel: this.networkManager.tunnels.get(project.id)?.url || null
+      };
+    });
   }
 
   addProject(projectPath, overrides = {}) {
@@ -89,7 +93,7 @@ class NodeEcosystemController {
       packageManager: scanned.packageManager,
       port: Number(overrides.port) || scanned.defaultPort,
       nodeVersion: overrides.nodeVersion || this.runtimeManager.listInstalledVersions()[0]?.version || '',
-      startScript: overrides.startScript || (scanned.scripts.some(item => item.name === 'dev') ? 'dev' : scanned.scripts[0]?.name || 'start'),
+      startScript: overrides.startScript || scanned.recommendedScript || 'start',
       autoRestart: overrides.autoRestart !== false,
       domain: overrides.domain || scanned.name.replace(/[^a-z0-9-]/gi, '-').toLowerCase(),
       enableSSL: Boolean(overrides.enableSSL),
@@ -127,17 +131,146 @@ class NodeEcosystemController {
     return project;
   }
 
+  _emitTaskLog(projectId, entry) {
+    this._send('node-ecosystem:task-log', {
+      projectId,
+      level: entry.level || 'info',
+      message: entry.message || '',
+      timestamp: entry.timestamp || new Date().toISOString()
+    });
+  }
+
+  _refreshProjectMetadata(project) {
+    const scanned = this.projectScanner.scanProject(project.path);
+    project.name = scanned.name;
+    project.framework = scanned.framework;
+    project.scripts = scanned.scripts;
+    project.packageManager = scanned.packageManager;
+    if (!project.scripts.some(script => script.name === project.startScript)) project.startScript = scanned.recommendedScript;
+    return scanned;
+  }
+
+  async _prepareProject(project, scanned) {
+    const log = entry => this._emitTaskLog(project.id, entry);
+    if (scanned.hasDependencies && !scanned.hasNodeModules) {
+      log({ level: 'system', message: 'node_modules is missing. Installing project dependencies first...' });
+      const install = await this.projectScanner.manageNpmPackages(project.path, 'installAll', '', false, project.nodeVersion, log);
+      if (!install.success) return { success: false, error: `Dependency installation failed: ${install.error}` };
+      log({ level: 'system', message: 'Project dependencies installed successfully.' });
+    }
+    if (project.startScript === 'preview') {
+      if (!scanned.scripts.some(script => script.name === 'build')) {
+        return { success: false, error: 'Preview requires a production build, but package.json has no build script. Select the dev script instead.' };
+      }
+      log({ level: 'system', message: 'Building the latest production bundle before starting preview...' });
+      const build = await this.projectScanner.runProjectScript(project.path, 'build', project.nodeVersion, log);
+      if (!build.success) return { success: false, error: `Preview build failed: ${build.error}` };
+      log({ level: 'system', message: 'Production build completed. Starting preview server...' });
+    }
+    return { success: true };
+  }
+
+  _waitForPort(projectId, port, timeoutMs = 30000) {
+    const startedAt = Date.now();
+    return new Promise(resolve => {
+      const check = () => {
+        const processStatus = this.processRunner.getStatus(projectId);
+        if (processStatus.status === 'crash-loop' || processStatus.status === 'stopped') return resolve(false);
+        if (!processStatus.running && Date.now() - startedAt >= timeoutMs) return resolve(false);
+        const socket = net.createConnection({ host: '127.0.0.1', port });
+        let settled = false;
+        const finish = ready => {
+          if (settled) return;
+          settled = true;
+          socket.destroy();
+          if (ready) return resolve(true);
+          if (Date.now() - startedAt >= timeoutMs) return resolve(false);
+          const timer = setTimeout(check, 200);
+          timer.unref?.();
+        };
+        socket.setTimeout(500);
+        socket.once('connect', () => finish(true));
+        socket.once('timeout', () => finish(false));
+        socket.once('error', () => finish(false));
+      };
+      check();
+    });
+  }
+
   async startProject(id) {
     let project;
     try { project = this._project(id); } catch (error) { return { success: false, error: error.message }; }
     if (!project.nodeVersion) return { success: false, error: 'Select and install a Node.js version first.' };
+    if (this.processRunner.getStatus(id).running) {
+      return { success: true, alreadyRunning: true, port: project.port, url: `http://127.0.0.1:${project.port}` };
+    }
+    let scanned;
+    try { scanned = this._refreshProjectMetadata(project); }
+    catch (error) { return { success: false, error: error.message }; }
+    if (!project.startScript) return { success: false, error: 'No runnable package.json script was found.' };
     const portStatus = await this.networkManager.checkPortStatus(project.port);
     if (!portStatus.success) return portStatus;
-    if (portStatus.occupied && !this.processRunner.getStatus(id).running) return { success: false, error: `Port ${project.port} is occupied by PID ${portStatus.pids.join(', ') || 'unknown'}. Use the Network tab to inspect or free it.` };
-    return this.processRunner.startApp({
-      projectId: id, projectPath: project.path, script: project.startScript, nodeVersion: project.nodeVersion,
+    if (portStatus.occupied) return { success: false, error: `Port ${project.port} is occupied by PID ${portStatus.pids.join(', ') || 'unknown'}. Use the Network tab to inspect or free it.` };
+    const prepared = await this._prepareProject(project, scanned);
+    if (!prepared.success) {
+      this._emitTaskLog(id, { level: 'error', message: prepared.error });
+      return prepared;
+    }
+    const selected = scanned.scripts.find(script => script.name === project.startScript);
+    const isVite = /(?:^|\s)(?:vite)(?:\s|$)/i.test(selected?.command || '') || /vite/i.test(project.framework || '');
+    const scriptArgs = isVite ? ['--host', '127.0.0.1', '--port', String(project.port), '--strictPort'] : [];
+    const started = await this.processRunner.startApp({
+      projectId: id, projectPath: project.path, script: project.startScript, scriptArgs, nodeVersion: project.nodeVersion,
       port: project.port, autoRestart: project.autoRestart
     }, log => this._send('node-ecosystem:log', log), status => this._send('node-ecosystem:status', status));
+    if (!started.success) return started;
+    const ready = await this._waitForPort(id, project.port);
+    if (!ready) {
+      const recent = this.processRunner.getLogs(id).slice(-8).map(entry => entry.message).filter(Boolean);
+      await this.processRunner.stopApp(id);
+      const detail = recent.find(message => /error|does not exist|failed|cannot|missing/i.test(message)) || recent.at(-1);
+      return { success: false, error: detail ? `Server did not become ready: ${detail}` : `Server did not listen on port ${project.port} within 30 seconds.` };
+    }
+    const url = `http://127.0.0.1:${project.port}`;
+    this._emitTaskLog(id, { level: 'system', message: `Application is ready at ${url}` });
+    return { ...started, ready: true, url };
+  }
+
+  _isServerScript(scriptName, command = '') {
+    const name = String(scriptName || '').toLowerCase();
+    const value = String(command || '').toLowerCase();
+    if (/^(dev|start|serve|preview|watch|server|web|api)(:|$)/.test(name)) return true;
+    if (/\b(vite|next|nuxt)\s+(build|export|generate|lint|typecheck)\b/.test(value)) return false;
+    return /\b(vite|nodemon|webpack\s+serve|react-scripts\s+start|next\s+(dev|start)|nuxt\s+dev|node\s+--watch)\b/.test(value);
+  }
+
+  async runProjectScript(id, scriptName) {
+    let project;
+    try { project = this._project(id); } catch (error) { return { success: false, error: error.message }; }
+    const scanned = this._refreshProjectMetadata(project);
+    const selectedScript = scanned.scripts.find(script => script.name === scriptName);
+    if (!selectedScript) return { success: false, error: `Script "${scriptName}" was not found in package.json.` };
+    if (this._isServerScript(scriptName, selectedScript.command)) {
+      if (this.processRunner.getStatus(id).running) {
+        const stopped = await this.processRunner.stopApp(id);
+        if (!stopped.success) return stopped;
+      }
+      this.updateProject(id, { startScript: scriptName });
+      return this.startProject(id);
+    }
+    const result = await this.projectScanner.runProjectScript(project.path, scriptName, project.nodeVersion, entry => this._emitTaskLog(id, entry));
+    return result.success ? { success: true, project: scanned } : result;
+  }
+
+  async openProjectPreview(id) {
+    let project;
+    try { project = this._project(id); } catch (error) { return { success: false, error: error.message }; }
+    if (!this.processRunner.getStatus(id).running) return { success: false, error: 'Start the application before opening its preview.' };
+    const ready = await this._waitForPort(id, project.port, 3000);
+    if (!ready) return { success: false, error: `The application is not responding on port ${project.port}.` };
+    const url = `http://127.0.0.1:${project.port}`;
+    const error = await this.shell.openExternal(url);
+    return error ? { success: false, error } : { success: true, url };
   }
 
   runningApps() {
@@ -193,6 +326,8 @@ class NodeEcosystemController {
     }));
 
     this._handle('node-ecosystem:start', safe((_event, id) => this.startProject(id)));
+    this._handle('node-ecosystem:run-script', safe((_event, id, scriptName) => this.runProjectScript(id, scriptName)));
+    this._handle('node-ecosystem:open-preview', safe((_event, id) => this.openProjectPreview(id)));
     this._handle('node-ecosystem:stop', safe((_event, id) => this.processRunner.stopApp(id)));
     this._handle('node-ecosystem:status-one', safe((_event, id) => this.processRunner.getStatus(id)));
     this._handle('node-ecosystem:logs', safe((_event, id) => this.processRunner.getLogs(id)));

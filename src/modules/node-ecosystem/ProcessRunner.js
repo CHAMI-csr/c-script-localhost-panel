@@ -5,6 +5,12 @@ const path = require('path');
 const { spawn, execFile } = require('child_process');
 const pidusage = require('pidusage');
 
+function stripAnsi(value) {
+  return String(value || '')
+    .replace(/\u001B\][^\u0007]*(?:\u0007|\u001B\\)/g, '')
+    .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
+}
+
 class ProcessRunner {
   constructor(options = {}) {
     this.runtimeManager = options.runtimeManager;
@@ -18,7 +24,7 @@ class ProcessRunner {
   }
 
   _appendLog(projectId, level, message, onLog) {
-    const entry = { projectId, level, message: String(message), timestamp: new Date().toISOString() };
+    const entry = { projectId, level, message: stripAnsi(message), timestamp: new Date().toISOString() };
     const logs = this.logsBuffer.get(projectId) || [];
     logs.push(entry);
     if (logs.length > this.maxLogs) logs.splice(0, logs.length - this.maxLogs);
@@ -42,7 +48,9 @@ class ProcessRunner {
     if (config.entryFile) return { executable: node, args: [path.resolve(config.projectPath, config.entryFile)], env };
     const npmCli = path.join(env.NODE_HOME, 'node_modules', 'npm', 'bin', 'npm-cli.js');
     if (!fs.existsSync(npmCli)) throw new Error('npm-cli.js is missing from the selected Node.js runtime.');
-    return { executable: node, args: [npmCli, 'run', config.script || 'dev'], env };
+    const args = [npmCli, 'run', config.script || 'dev'];
+    if (Array.isArray(config.scriptArgs) && config.scriptArgs.length) args.push('--', ...config.scriptArgs.map(String));
+    return { executable: node, args, env };
   }
 
   async startApp(config, onLog, onStatusChange) {
@@ -79,6 +87,7 @@ class ProcessRunner {
       this._stream(child.stdout, projectId, 'info', onLog, state, 'stdoutRemainder');
       this._stream(child.stderr, projectId, 'error', onLog, state, 'stderrRemainder');
       child.once('spawn', () => {
+        state.status = 'running';
         this._appendLog(projectId, 'system', `Started PID ${child.pid} on port ${env.PORT}.`, onLog);
         onStatusChange?.({ projectId, status: 'running', pid: child.pid, port: Number(env.PORT) });
       });
@@ -98,12 +107,14 @@ class ProcessRunner {
     if (state.stdoutRemainder) this._appendLog(projectId, 'info', state.stdoutRemainder, state.onLog);
     if (state.stderrRemainder) this._appendLog(projectId, 'error', state.stderrRemainder, state.onLog);
     state.child = null;
-    state.onStatusChange?.({ projectId, status: state.stopping ? 'stopped' : 'exited', code, signal });
+    state.status = state.stopping ? 'stopped' : 'exited';
+    state.onStatusChange?.({ projectId, status: state.status, code, signal });
     if (state.stopping || !state.config.autoRestart || code === 0) return;
     const now = Date.now();
     state.crashes = (state.crashes || []).filter(time => now - time <= this.crashWindowMs);
     state.crashes.push(now);
     if (state.crashes.length >= this.maxCrashes) {
+      state.status = 'crash-loop';
       this._appendLog(projectId, 'error', `Crash loop protection stopped restarts after ${state.crashes.length} crashes in ${this.crashWindowMs / 1000} seconds.`, state.onLog);
       state.onStatusChange?.({ projectId, status: 'crash-loop', crashes: state.crashes.length });
       return;
@@ -140,12 +151,14 @@ class ProcessRunner {
     const child = state.child;
     if (!child || child.exitCode !== null) {
       state.child = null;
+      state.status = 'stopped';
       state.onStatusChange?.({ projectId: String(projectId), status: 'stopped' });
       return { success: true, alreadyStopped: true };
     }
     const result = await this._killTree(child.pid);
     if (result.success) {
       state.child = null;
+      state.status = 'stopped';
       state.onStatusChange?.({ projectId: String(projectId), status: 'stopped' });
     }
     return result;
@@ -157,7 +170,7 @@ class ProcessRunner {
   getStatus(projectId) {
     const state = this.processes.get(String(projectId));
     const running = Boolean(state?.child && state.child.exitCode === null);
-    return { running, pid: running ? state.child.pid : null, status: running ? 'running' : 'stopped' };
+    return { running, pid: running ? state.child.pid : null, status: running ? 'running' : (state?.restartTimer ? 'restarting' : (state?.status || 'stopped')) };
   }
 
   async getAppResourceUsage(projectId) {

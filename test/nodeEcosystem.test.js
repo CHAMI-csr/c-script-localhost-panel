@@ -6,6 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const net = require('net');
+const { execFileSync } = require('child_process');
 const AdmZip = require('adm-zip');
 const RuntimeManager = require('../src/modules/node-ecosystem/RuntimeManager');
 const ProjectScanner = require('../src/modules/node-ecosystem/ProjectScanner');
@@ -100,6 +101,93 @@ test('Express scaffolding and npm package operations stay in the selected runtim
   assert.equal(calls[1].cwd, scaffold.projectPath);
 });
 
+test('preview start automatically builds, pins Vite host and port, and waits until ready', async () => {
+  const root = temporary('preview');
+  const projectPath = path.join(root, 'vite preview app');
+  fs.mkdirSync(path.join(projectPath, 'node_modules'), { recursive: true });
+  fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify({
+    name: 'vite-preview-app',
+    scripts: { dev: 'vite', build: 'vite build', preview: 'vite preview', lint: 'eslint .' },
+    devDependencies: { vite: '^7.0.0' }
+  }));
+  const opened = [];
+  const controller = new NodeEcosystemController({ appRoot: path.join(root, 'state'), shell: { openExternal: async url => { opened.push(url); } } });
+  const registration = controller.addProject(projectPath, { nodeVersion: 'v22.1.0', startScript: 'preview', port: 5173 });
+  const scriptCalls = [];
+  controller.projectScanner.runProjectScript = async (_path, script, _version, onLog) => { scriptCalls.push(script); onLog({ level: 'info', message: '\u001b[32mbuilt\u001b[39m' }); return { success: true }; };
+  controller.networkManager.checkPortStatus = async () => ({ success: true, occupied: false, pids: [] });
+  let running = false;
+  let startConfig;
+  controller.processRunner.getStatus = () => ({ running, status: running ? 'running' : 'stopped' });
+  controller.processRunner.startApp = async config => { startConfig = config; running = true; return { success: true, pid: 1234, port: config.port }; };
+  controller._waitForPort = async () => true;
+  const result = await controller.startProject(registration.project.id);
+  assert.equal(result.success, true);
+  assert.equal(result.ready, true);
+  assert.deepEqual(scriptCalls, ['build']);
+  assert.deepEqual(startConfig.scriptArgs, ['--host', '127.0.0.1', '--port', '5173', '--strictPort']);
+  assert.equal(result.url, 'http://127.0.0.1:5173');
+  const preview = await controller.openProjectPreview(registration.project.id);
+  assert.equal(preview.success, true);
+  assert.deepEqual(opened, ['http://127.0.0.1:5173']);
+
+  running = false;
+  controller.projectScanner.runProjectScript = async (_path, script) => { scriptCalls.push(script); return { success: true }; };
+  const task = await controller.runProjectScript(registration.project.id, 'lint');
+  assert.equal(task.success, true);
+  assert.equal(scriptCalls.at(-1), 'lint');
+});
+
+test('preview integration builds missing output, starts the server, and becomes reachable', async () => {
+  const globalNodeModules = execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['root', '-g'], { encoding: 'utf8', windowsHide: true }).trim();
+  const nodeHome = path.dirname(globalNodeModules);
+  assert.equal(fs.existsSync(path.join(nodeHome, 'node_modules', 'npm', 'bin', 'npm-cli.js')), true);
+  const root = temporary('preview-integration');
+  const projectPath = path.join(root, 'real preview app');
+  fs.mkdirSync(projectPath, { recursive: true });
+  fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify({ name: 'real-preview', scripts: { build: 'node build.js', preview: 'node preview.js' } }));
+  fs.writeFileSync(path.join(projectPath, 'build.js'), "require('fs').mkdirSync('dist',{recursive:true});require('fs').writeFileSync('dist/index.html','ready');console.log('build complete');\n");
+  fs.writeFileSync(path.join(projectPath, 'preview.js'), "require('http').createServer((_q,r)=>r.end(require('fs').readFileSync('dist/index.html'))).listen(Number(process.env.PORT),'127.0.0.1',()=>console.log('preview ready'));\n");
+  const runtime = {
+    getScopedEnv: () => ({ ...process.env, NODE_HOME: nodeHome }),
+    getExecutable: () => process.execPath,
+    listInstalledVersions: () => [{ version: 'v-test' }]
+  };
+  const controller = new NodeEcosystemController({ appRoot: path.join(root, 'state'), shell: { openExternal: async () => {} } });
+  controller.runtimeManager = runtime;
+  controller.projectScanner.runtimeManager = runtime;
+  controller.processRunner.runtimeManager = runtime;
+  const port = await freePort();
+  const registration = controller.addProject(projectPath, { nodeVersion: 'v-test', startScript: 'preview', port });
+  assert.equal(fs.existsSync(path.join(projectPath, 'dist')), false);
+  const result = await controller.startProject(registration.project.id);
+  assert.equal(result.success, true);
+  assert.equal(result.ready, true);
+  assert.equal(fs.readFileSync(path.join(projectPath, 'dist', 'index.html'), 'utf8'), 'ready');
+  const response = await new Promise((resolve, reject) => {
+    require('http').get(result.url, message => { let body = ''; message.on('data', chunk => { body += chunk; }); message.on('end', () => resolve(body)); }).on('error', reject);
+  });
+  assert.equal(response, 'ready');
+  assert.equal((await controller.cleanupAllProcesses()).success, true);
+});
+
+test('preview build failure is reported before starting a crash loop', async () => {
+  const root = temporary('preview-failure');
+  const projectPath = path.join(root, 'broken preview');
+  fs.mkdirSync(path.join(projectPath, 'node_modules'), { recursive: true });
+  fs.writeFileSync(path.join(projectPath, 'package.json'), JSON.stringify({ name: 'broken-preview', scripts: { build: 'vite build', preview: 'vite preview' }, devDependencies: { vite: '^7.0.0' } }));
+  const controller = new NodeEcosystemController({ appRoot: path.join(root, 'state') });
+  const registration = controller.addProject(projectPath, { nodeVersion: 'v22.1.0', startScript: 'preview', port: 5173 });
+  controller.networkManager.checkPortStatus = async () => ({ success: true, occupied: false, pids: [] });
+  controller.projectScanner.runProjectScript = async () => ({ success: false, error: 'build output failed' });
+  let started = false;
+  controller.processRunner.startApp = async () => { started = true; return { success: true }; };
+  const result = await controller.startProject(registration.project.id);
+  assert.equal(result.success, false);
+  assert.match(result.error, /Preview build failed/);
+  assert.equal(started, false);
+});
+
 test('process runner starts and cleans up a project whose path contains spaces', async () => {
   const root = temporary('runner');
   const project = projectAt(root, 'project with spaces');
@@ -132,6 +220,8 @@ test('log rings are bounded and crash-loop watchdog stops at five crashes', () =
   const runner = new ProcessRunner({ runtimeManager: {}, maxLogs: 3, maxCrashes: 5, restartCooldownMs: 10000 });
   for (let index = 0; index < 8; index++) runner._appendLog('app', 'info', String(index));
   assert.deepEqual(runner.getLogs('app').map(item => item.message), ['5', '6', '7']);
+  runner._appendLog('ansi', 'error', '\u001b[31mError: dist does not exist\u001b[39m');
+  assert.equal(runner.getLogs('ansi')[0].message, 'Error: dist does not exist');
   const statuses = [];
   const state = { child: null, config: { autoRestart: true }, crashes: [], stopping: false, onStatusChange: status => statuses.push(status), onLog: () => {} };
   for (let index = 0; index < 5; index++) {
@@ -258,6 +348,16 @@ test('environment editor, database injection, SMTP parsing, and ZIP exclusions w
   const names = new AdmZip(zipPath).getEntries().map(entry => entry.entryName);
   assert.ok(names.includes('app.js'));
   assert.equal(names.some(name => name.startsWith('node_modules/') || name.startsWith('.git/')), false);
+});
+
+test('renderer and preload expose build-aware in-app preview controls', () => {
+  const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
+  const renderer = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+  assert.match(preload, /runScript: \(id, scriptName\).*node-ecosystem:run-script/);
+  assert.match(preload, /openPreview: \(id\).*node-ecosystem:open-preview/);
+  assert.match(renderer, /Start & Open/);
+  assert.match(renderer, /build & preview/);
+  assert.match(renderer, /browserGo\(result\.url/);
 });
 
 test('cleanup stops all applications, tunnels, and SMTP service', async () => {

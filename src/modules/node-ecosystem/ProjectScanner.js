@@ -5,6 +5,12 @@ const path = require('path');
 const https = require('https');
 const { spawn } = require('child_process');
 
+function stripAnsi(value) {
+  return String(value || '')
+    .replace(/\u001B\][^\u0007]*(?:\u0007|\u001B\\)/g, '')
+    .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
+}
+
 class ProjectScanner {
   constructor(options = {}) {
     this.runtimeManager = options.runtimeManager;
@@ -51,6 +57,8 @@ class ProjectScanner {
       scripts,
       defaultPort,
       hasNodeModules: fs.existsSync(path.join(root, 'node_modules')),
+      hasDependencies: Object.keys(dependencies).length > 0,
+      recommendedScript: ['dev', 'start', 'serve', 'preview'].find(name => scripts.some(script => script.name === name)) || scripts[0]?.name || '',
       packageManager: fs.existsSync(path.join(root, 'pnpm-lock.yaml')) ? 'pnpm'
         : fs.existsSync(path.join(root, 'yarn.lock')) ? 'yarn'
           : fs.existsSync(path.join(root, 'bun.lockb')) || fs.existsSync(path.join(root, 'bun.lock')) ? 'bun' : 'npm'
@@ -69,7 +77,7 @@ class ProjectScanner {
     const { node, cli, env } = this._npmCli(version, useNpx);
     return new Promise(resolve => {
       const child = spawn(node, [cli, ...args], { cwd, env, windowsHide: true, shell: false });
-      const emit = (level, chunk) => String(chunk).split(/\r?\n/).filter(Boolean).forEach(message => onLog?.({ level, message, timestamp: new Date().toISOString() }));
+      const emit = (level, chunk) => stripAnsi(chunk).split(/\r?\n/).filter(Boolean).forEach(message => onLog?.({ level, message, timestamp: new Date().toISOString() }));
       child.stdout.on('data', chunk => emit('info', chunk));
       child.stderr.on('data', chunk => emit('error', chunk));
       child.once('error', error => resolve({ success: false, error: error.message }));
@@ -123,6 +131,18 @@ class ProjectScanner {
       request.setTimeout(15000, () => request.destroy(new Error('npm registry request timed out.')));
       request.on('error', error => resolve({ success: false, error: error.message }));
     });
+  }
+
+  async runProjectScript(projectPath, scriptName, nodeVersion, onLog, scriptArgs = []) {
+    const root = path.resolve(projectPath);
+    const { packageJson } = this._readPackage(root);
+    const name = String(scriptName || '').trim();
+    if (!name || !Object.prototype.hasOwnProperty.call(packageJson.scripts || {}, name)) {
+      return { success: false, error: `Script "${name}" was not found in package.json.` };
+    }
+    const args = ['run', name];
+    if (Array.isArray(scriptArgs) && scriptArgs.length) args.push('--', ...scriptArgs.map(String));
+    return this._runNodeTool(nodeVersion, root, args, onLog);
   }
 
   async manageNpmPackages(projectPath, action, pkgName, isDev, nodeVersion, onLog) {

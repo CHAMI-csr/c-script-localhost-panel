@@ -998,7 +998,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.22</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.23</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -2205,7 +2205,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.22</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.23</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2368,7 +2368,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.22</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.23</div>
         </div>
       </div>
     </div>
@@ -9637,6 +9637,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.23': [
+    {
+      iconColor: '#22c55e',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"></path></svg>',
+      title: 'Reliable Node Preview',
+      desc: 'Start & Open now waits for the server, opens the working URL inside Web View, and pins Vite to the configured localhost port.'
+    },
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M6 16l4-4 3 3 5-7"></path></svg>',
+      title: 'Automatic Build & Preview',
+      desc: 'Vite preview scripts automatically run the production build first. Build failures are reported directly without entering a repeated server crash loop.'
+    },
+    {
+      iconColor: '#a78bfa',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"></path><path d="M8 9h8M8 13h5"></path></svg>',
+      title: 'Cleaner Script and Console Workflow',
+      desc: 'One-off build, lint, and test scripts run as tasks, server scripts restart correctly, missing dependencies install automatically, and ANSI control codes are removed from logs.'
+    }
+  ],
   '1.2.22': [
     {
       iconColor: '#22c55e',
@@ -10184,7 +10204,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.22';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.23';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10212,7 +10232,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.22';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.23';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');
@@ -12203,18 +12223,19 @@ function renderNodeProjects(){
   const grid=document.getElementById('node-project-grid');
   if(!grid)return;
   if(!nodeProjects.length){grid.innerHTML='<div class="node-empty">No Node projects yet. Add an existing package.json project.</div>';return;}
-  grid.innerHTML=nodeProjects.map(project=>`<div class="node-card ${project.runtime?.running?'running':''}" onclick="selectNodeProject('${project.id}')"><div class="node-card-head"><h3>${escHtml(project.name)}</h3><span class="node-badge">${project.runtime?.running?'RUNNING':'STOPPED'}</span></div><div class="node-meta">${escHtml(project.framework||'Node')} · Node ${escHtml(project.nodeVersion||'not selected')}<br>${escHtml(project.path)}<br>127.0.0.1:${Number(project.port)||3000}<br><span id="node-resource-${project.id}">${project.runtime?.running?'Reading CPU / RAM...':'CPU — · RAM —'}</span></div><div class="node-actions"><button class="btn btn-sm ${project.runtime?.running?'btn-danger':'btn-success'}" onclick="event.stopPropagation();${project.runtime?.running?'stopNodeProject':'startNodeProject'}('${project.id}')">${project.runtime?.running?'Stop':'Start'}</button><button class="btn btn-sm" onclick="event.stopPropagation();openNodeConsole('${project.id}')">Console</button><button class="btn btn-sm" onclick="event.stopPropagation();removeNodeProject('${project.id}')">Remove</button></div></div>`).join('');
+  grid.innerHTML=nodeProjects.map(project=>`<div class="node-card ${project.runtime?.running?'running':''}" onclick="selectNodeProject('${project.id}')"><div class="node-card-head"><h3>${escHtml(project.name)}</h3><span class="node-badge">${project.runtime?.running?'RUNNING':escHtml((project.runtime?.status||'stopped').toUpperCase())}</span></div><div class="node-meta">${escHtml(project.framework||'Node')} · Node ${escHtml(project.nodeVersion||'not selected')}<br>${escHtml(project.path)}<br>127.0.0.1:${Number(project.port)||3000}<br><span id="node-resource-${project.id}">${project.runtime?.running?'Reading CPU / RAM...':'CPU — · RAM —'}</span></div><div class="node-actions"><button class="btn btn-sm ${project.runtime?.running?'btn-danger':'btn-success'}" onclick="event.stopPropagation();${project.runtime?.running?'stopNodeProject':'startNodeProject'}('${project.id}')">${project.runtime?.running?'Stop':'Start & Open'}</button>${project.runtime?.running?`<button class="btn btn-sm btn-success" onclick="event.stopPropagation();openNodePreview('${project.id}')">Open</button>`:''}<button class="btn btn-sm" onclick="event.stopPropagation();openNodeConsole('${project.id}')">Console</button><button class="btn btn-sm" onclick="event.stopPropagation();removeNodeProject('${project.id}')">Remove</button></div></div>`).join('');
   updateNodeConsoleProjects();
   refreshNodeResourceStats();
 }
 async function refreshNodeResourceStats(){for(const project of nodeProjects.filter(item=>item.runtime?.running)){const result=await api.nodeEcosystem.resources(project.id);const element=document.getElementById(`node-resource-${project.id}`);if(element)element.textContent=result.success?`CPU ${result.cpu}% · RAM ${result.memoryMB} MB`:'CPU — · RAM —'}}
 async function addNodeProject(){const result=await api.nodeEcosystem.browseProject();if(result?.success){toast(result.alreadyExists?'Project already registered':'Node project added','success');await loadNodeProjects();selectNodeProject(result.project.id)}else if(!result?.canceled)toast(result?.error||'Could not add project','error')}
 async function removeNodeProject(id){if(!confirm('Remove this project from C-Script? Project files will not be deleted.'))return;const result=await api.nodeEcosystem.removeProject(id);if(result.success){if(selectedNodeProjectId===id)selectedNodeProjectId=null;await loadNodeProjects()}else toast(result.error||'Could not remove project','error')}
-async function startNodeProject(id){const result=await api.nodeEcosystem.start(id);toast(result.success?'Node application started':result.error,result.success?'success':'error');await loadNodeProjects()}
+async function startNodeProject(id){selectedNodeProjectId=id;openNodeConsole(id);toast('Preparing project and waiting for the server...','info');const result=await api.nodeEcosystem.start(id);if(result.success){toast('Node application is ready','success');closeNodeConsole();browserGo(result.url||`http://127.0.0.1:${selectedNodeProject()?.port||3000}`)}else toast(result.error||'Could not start Node application','error');await loadNodeProjects()}
+function openNodePreview(id){const project=nodeProjects.find(item=>item.id===id);if(!project)return toast('Project was not found','error');browserGo(`http://127.0.0.1:${project.port||3000}`)}
 async function stopNodeProject(id){const result=await api.nodeEcosystem.stop(id);toast(result.success?'Node application stopped':result.error,result.success?'success':'error');await loadNodeProjects()}
-function selectNodeProject(id){selectedNodeProjectId=id;const project=selectedNodeProject();if(!project)return;document.getElementById('node-project-prompt').style.display='none';document.getElementById('node-scripts-content').style.display='block';document.getElementById('node-domain').value=project.domain||project.name;document.getElementById('node-port').value=project.port||3000;document.getElementById('node-ssl').value=String(Boolean(project.enableSSL));document.getElementById('node-script-buttons').innerHTML=(project.scripts||[]).map(script=>`<button class="btn btn-sm" title="${escHtml(script.command)}" onclick="nodeRunScript('${escAttr(script.name)}')">▶ ${escHtml(script.name)}</button>`).join('')||'<span class="node-meta">No package scripts detected.</span>';loadNodeEnv()}
+function selectNodeProject(id){selectedNodeProjectId=id;const project=selectedNodeProject();if(!project)return;document.getElementById('node-project-prompt').style.display='none';document.getElementById('node-scripts-content').style.display='block';document.getElementById('node-domain').value=project.domain||project.name;document.getElementById('node-port').value=project.port||3000;document.getElementById('node-ssl').value=String(Boolean(project.enableSSL));document.getElementById('node-script-buttons').innerHTML=(project.scripts||[]).map(script=>`<button class="btn btn-sm" title="${escHtml(script.command)}" onclick="nodeRunScript('${escAttr(script.name)}')">${['dev','start','serve','preview','watch'].includes(script.name)?'▶':'⚙'} ${escHtml(script.name==='preview'?'build & preview':script.name)}</button>`).join('')||'<span class="node-meta">No package scripts detected.</span>';loadNodeEnv()}
 function switchNodeTab(name){document.querySelectorAll('.node-tab').forEach(item=>item.classList.toggle('active',item.dataset.nodeTab===name));document.querySelectorAll('.node-pane').forEach(item=>item.classList.toggle('active',item.id===`node-pane-${name}`));if(name==='environment')loadNodeEnv()}
-async function nodeRunScript(script){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');await api.nodeEcosystem.updateProject(project.id,{startScript:script});project.startScript=script;await startNodeProject(project.id)}
+async function nodeRunScript(script){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');openNodeConsole(project.id);const isServer=['dev','start','serve','preview','watch'].includes(script);toast(isServer?'Preparing server...':`Running ${script}...`,'info');const result=await api.nodeEcosystem.runScript(project.id,script);if(result.success&&result.ready){toast('Application is ready','success');closeNodeConsole();browserGo(result.url||`http://127.0.0.1:${project.port||3000}`)}else toast(result.success?`${script} completed`:result.error,result.success?'success':'error');await loadNodeProjects()}
 async function nodeInstallAll(){return nodeManageNpm('installAll','')}
 async function nodeManageNpm(action,packageName,isDev=false){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');openNodeConsole(project.id);const result=await api.nodeEcosystem.manageNpm({projectId:project.id,action,packageName,isDev});toast(result.success?'Package operation completed':result.error,result.success?'success':'error');await loadNodeProjects()}
 async function nodeSearchNpm(){const query=document.getElementById('node-npm-query').value.trim();if(!query)return;const holder=document.getElementById('node-npm-results');holder.innerHTML='<div class="node-meta">Searching npm...</div>';const result=await api.nodeEcosystem.searchNpm(query);holder.innerHTML=result.success?(result.objects||[]).slice(0,10).map(item=>`<div class="node-runtime-row"><span><strong>${escHtml(item.package.name)}</strong><br><small>${escHtml(item.package.description||'')}</small></span><button class="btn btn-sm" onclick="nodeManageNpm('install','${escAttr(item.package.name)}')">Install</button><button class="btn btn-sm" onclick="nodeManageNpm('install','${escAttr(item.package.name)}',true)">Dev</button></div>`).join(''):`<div class="node-meta">${escHtml(result.error)}</div>`}
@@ -12231,7 +12252,7 @@ async function nodeOpenCode(){const project=selectedNodeProject();if(project){co
 async function nodeOpenTerminal(){const project=selectedNodeProject();if(project){const r=await api.nodeEcosystem.openTerminal(project.id);if(!r.success)toast(r.error,'error')}}
 async function nodeOpenExplorer(){const project=selectedNodeProject();if(project){const r=await api.nodeEcosystem.openExplorer(project.id);if(!r.success)toast(r.error,'error')}}
 async function nodeBackup(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const result=await api.nodeEcosystem.backup(project.id);if(!result.canceled)toast(result.success?`Backup created (${Math.round(result.bytes/1024)} KB)`:result.error,result.success?'success':'error')}
-function openNodeConsole(id){if(id)selectedNodeProjectId=id;document.getElementById('node-console').classList.add('open');updateNodeConsoleProjects();renderNodeConsole()}
+async function openNodeConsole(id){if(id)selectedNodeProjectId=id;document.getElementById('node-console').classList.add('open');updateNodeConsoleProjects();if(id){const existing=await api.nodeEcosystem.logs(id);if(Array.isArray(existing)){const current=nodeLogs.get(id)||[];const merged=[...existing,...current].filter((entry,index,all)=>all.findIndex(item=>item.timestamp===entry.timestamp&&item.level===entry.level&&item.message===entry.message)===index).slice(-1000);nodeLogs.set(id,merged)}}renderNodeConsole()}
 function closeNodeConsole(){document.getElementById('node-console').classList.remove('open')}
 function updateNodeConsoleProjects(){const select=document.getElementById('node-console-project');if(!select)return;const value=select.value||selectedNodeProjectId;select.innerHTML=nodeProjects.map(project=>`<option value="${project.id}">${escHtml(project.name)}</option>`).join('');if(nodeProjects.some(project=>project.id===value))select.value=value}
 function renderNodeConsole(){const id=document.getElementById('node-console-project').value||selectedNodeProjectId;const filter=document.getElementById('node-console-search').value.toLowerCase();const entries=(nodeLogs.get(id)||[]).filter(entry=>!filter||entry.message.toLowerCase().includes(filter));document.getElementById('node-console-body').innerHTML=entries.map(entry=>`<div class="node-log-${escHtml(entry.level)}"><span style="color:#64748b">${escHtml(entry.timestamp?.slice(11,19)||'')}</span> ${escHtml(entry.message)}</div>`).join('');const body=document.getElementById('node-console-body');body.scrollTop=body.scrollHeight}

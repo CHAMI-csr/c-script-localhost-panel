@@ -57,6 +57,7 @@ const LaravelManager = require('./src/laravelManager');
 const LocalProxyBypass = require('./src/localProxyBypass');
 const SecureSecretStore = require('./src/secureSecretStore');
 const SmartRepairManager = require('./src/smartRepairManager');
+const NodeEcosystemController = require('./src/modules/node-ecosystem/NodeEcosystemController');
 
 let portManager;
 let tunnelManager = new TunnelManager();
@@ -71,6 +72,7 @@ let updaterCheckInFlight = false;
 let latestUpdaterRelease = null;
 let secureSecretStore = null;
 let smartRepairManager = null;
+let nodeEcosystemController = null;
 
 function isUpdateSignatureError(error) {
   const message = String(error?.message || error || '');
@@ -169,6 +171,7 @@ async function stopAppRuntime() {
       } catch (error) { failures.push(`${label}: ${error.message}`); }
     };
     await attempt('Public tunnels', () => tunnelManager?.stopAll());
+    await attempt('Node applications, tunnels, and SMTP', () => nodeEcosystemController?.cleanupAllProcesses());
     await attempt('Artisan processes', () => laravelManager?.stopAll());
     await attempt('Framework installations', () => frameworkManager?.stopAll());
     await attempt('phpMyAdmin domain route', () => removePhpMyAdminDomainRoute());
@@ -274,6 +277,12 @@ function createTray() {
             return { label: domain, click: () => shell.openExternal(`http://${domain}`) };
           })
           : [{ label: 'No active sites', enabled: false }] },
+        { label: 'Node applications', submenu: nodeEcosystemController?.buildTrayMenu({
+          open: appInfo => shell.openExternal(`http://127.0.0.1:${appInfo.port}`),
+          console: () => { showWindow(); setTimeout(() => mainWindow?.webContents.executeJavaScript("switchPanel('node-projects')").catch(() => {}), 150); },
+          restart: async appInfo => { await nodeEcosystemController.processRunner.stopApp(appInfo.id); await nodeEcosystemController.startProject(appInfo.id); },
+          stop: appInfo => nodeEcosystemController.processRunner.stopApp(appInfo.id)
+        }) || [{ label: 'No running Node apps', enabled: false }] },
         { label: 'Open error logs', click: () => {
           showWindow();
           setTimeout(() => mainWindow?.webContents.executeJavaScript("switchPanel('logs')").catch(() => {}), 150);
@@ -495,6 +504,16 @@ app.whenReady().then(async () => {
   liveLogStreamer.start();
   mailCatcher = new MailCatcher(cfg?.app?.mailCatcherPort || cfg?.mail?.port || 1025);
   portManager = new PortManager();
+  nodeEcosystemController = new NodeEcosystemController({
+    appRoot: CONFIG_DIR,
+    ipcMain,
+    dialog,
+    shell,
+    Menu,
+    getWindow: () => mainWindow,
+    cloudflaredPath: tunnelManager.getCloudflaredPath()
+  });
+  nodeEcosystemController.registerIpc();
 
   if (cfg?.app?.autoStartMailCatcher !== false && cfg?.mail?.autoStart !== false) {
     mailCatcher.start().catch(() => {});

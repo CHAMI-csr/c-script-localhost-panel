@@ -973,6 +973,11 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
 .laravel-install-notice.is-minimized{width:min(290px,calc(100vw - 32px));padding:9px 11px;border-radius:10px}.laravel-install-notice.is-minimized .laravel-install-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.laravel-install-notice.is-minimized .laravel-install-track,.laravel-install-notice.is-minimized .laravel-install-log{display:none}.laravel-install-notice.is-minimized .laravel-install-indicator{width:25px;height:25px;border-radius:8px}
 .laravel-install-log{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}.laravel-install-log summary{font-size:10px;color:var(--text3);cursor:pointer}.laravel-install-log pre{white-space:pre-wrap;word-break:break-word;max-height:130px;overflow:auto;font:10px/1.45 var(--font-mono);color:var(--text2);margin:7px 0 0}
 @media(max-width:480px){.site-add-modal>.modal-header{padding:14px 16px}.site-add-modal>.modal-body{padding:15px 16px}.site-add-advanced-body{grid-template-columns:minmax(0,1fr);gap:0}.site-add-advanced-body>#site-entry-file-group,.site-add-advanced-body>#site-php-mode-group,.site-add-advanced-body>#site-autoindex-group{grid-column:auto}}
+.node-shell{padding:18px;overflow:auto;height:100%;background:radial-gradient(circle at 90% 0,rgba(34,197,94,.07),transparent 35%)}
+.node-toolbar,.node-tabs,.node-card-head,.node-actions{display:flex;align-items:center;gap:8px}.node-toolbar{justify-content:space-between;margin-bottom:14px}.node-toolbar h2{font-size:17px}.node-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.node-card{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.1)}.node-card.running{border-color:rgba(34,197,94,.55)}.node-card-head{justify-content:space-between}.node-card h3{font-size:13px;margin:0}.node-meta{font:10px/1.6 var(--font-mono);color:var(--text3);margin:8px 0 12px}.node-badge{padding:2px 7px;border-radius:10px;background:var(--bg3);font-size:9px;color:var(--text2)}.node-card.running .node-badge{color:var(--green);background:rgba(34,197,94,.12)}
+.node-tabs{border-bottom:1px solid var(--border);margin:18px 0 12px}.node-tab{padding:9px 12px;border:0;border-bottom:2px solid transparent;color:var(--text3);background:transparent;cursor:pointer;font-size:11px}.node-tab.active{color:#22c55e;border-color:#22c55e}.node-pane{display:none}.node-pane.active{display:block}.node-empty{padding:45px;text-align:center;color:var(--text3);border:1px dashed var(--border2);border-radius:10px}.node-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.node-field label{display:block;font-size:10px;color:var(--text3);margin-bottom:5px}.node-field input,.node-field select,.node-field textarea{width:100%;background:var(--bg0);border:1px solid var(--border2);border-radius:6px;padding:8px;color:var(--text1);font:11px var(--font-mono)}
+.node-console{position:fixed;left:200px;right:0;bottom:0;height:280px;background:#090b0f;border-top:1px solid #26313a;z-index:250;display:none;flex-direction:column;box-shadow:0 -12px 35px rgba(0,0,0,.45)}.node-console.open{display:flex}.node-console-head{height:38px;padding:6px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #1e2933}.node-console-head input{flex:1;background:#11161d;border:1px solid #26313a;color:#d4d4d4;padding:5px 8px;border-radius:5px}.node-console-body{flex:1;overflow:auto;padding:9px 12px;font:10.5px/1.55 var(--font-mono);white-space:pre-wrap}.node-log-error{color:#ff6b7d}.node-log-warn{color:#fbbf24}.node-log-system{color:#60a5fa}.node-log-info{color:#a7f3d0}.node-modal-wide{width:min(760px,calc(100vw - 30px));max-height:80vh}.node-runtime-list,.node-mail-list{max-height:350px;overflow:auto}.node-runtime-row,.node-mail-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)}.node-runtime-row>span,.node-mail-row>span{flex:1}.node-env-table{width:100%;border-collapse:collapse}.node-env-table td{padding:4px}.node-env-table input{width:100%;background:var(--bg0);border:1px solid var(--border);color:var(--text1);padding:7px;border-radius:5px;font:11px var(--font-mono)}
+.app.sidebar-collapsed .node-console{left:56px}@media(max-width:800px){.node-console{left:56px}.node-toolbar{align-items:flex-start;flex-direction:column}.node-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -993,7 +998,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.21</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.22</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -1024,6 +1029,10 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
       </span>
       <span class="nav-label">Sites</span>
+    </div>
+    <div class="nav-item" data-panel="node-projects" onclick="switchPanel('node-projects')">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"></path><path d="M8 10v4l4 2 4-2v-4"></path></svg></span>
+      <span class="nav-label">Node Projects</span>
     </div>
     <div class="nav-item" data-panel="databases" onclick="switchPanel('databases')">
       <span class="nav-icon">
@@ -1083,6 +1092,24 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
 
   <!-- Content -->
   <div class="content">
+
+    <!-- ─── NODE PROJECTS PANEL ─── -->
+    <div class="panel" id="panel-node-projects">
+      <div class="node-shell">
+        <div class="node-toolbar"><div><h2>Node Projects</h2><div style="font-size:10px;color:var(--text3);margin-top:3px">Managed runtimes, processes, packages, local networking and developer utilities</div></div><div class="node-actions"><button class="btn btn-sm" onclick="openNodeMailbox()">Mailbox</button><button class="btn btn-sm" onclick="openNodeRuntimeManager()">Node Versions</button><button class="btn btn-sm" onclick="openNodeScaffold()">New App</button><button class="btn btn-sm btn-success" onclick="addNodeProject()">+ Add Project</button></div></div>
+        <div id="node-project-grid" class="node-grid"><div class="node-empty">Add a package.json project to begin.</div></div>
+        <div class="node-tabs">
+          <button class="node-tab active" data-node-tab="scripts" onclick="switchNodeTab('scripts')">Scripts & NPM</button>
+          <button class="node-tab" data-node-tab="environment" onclick="switchNodeTab('environment')">Environment</button>
+          <button class="node-tab" data-node-tab="network" onclick="switchNodeTab('network')">Network / SSL / Tunnel</button>
+          <button class="node-tab" data-node-tab="utilities" onclick="switchNodeTab('utilities')">Utilities</button>
+        </div>
+        <div class="node-pane active" id="node-pane-scripts"><div id="node-project-prompt" class="node-empty">Select a project card to manage scripts and packages.</div><div id="node-scripts-content" style="display:none"><div class="node-card"><div class="node-card-head"><h3>Project Scripts</h3><button class="btn btn-sm" onclick="nodeInstallAll()">Install All</button></div><div id="node-script-buttons" class="node-actions" style="margin-top:12px;flex-wrap:wrap"></div></div><div class="node-card" style="margin-top:12px"><div class="node-card-head"><h3>NPM Registry</h3></div><div class="node-actions" style="margin-top:10px"><input id="node-npm-query" class="form-control" placeholder="Search packages" onkeydown="if(event.key==='Enter')nodeSearchNpm()"><button class="btn btn-sm" onclick="nodeSearchNpm()">Search</button><button class="btn btn-sm" onclick="nodeManageNpm('update',document.getElementById('node-npm-query').value.trim())">Update</button><button class="btn btn-sm btn-danger" onclick="nodeManageNpm('uninstall',document.getElementById('node-npm-query').value.trim())">Uninstall</button></div><div id="node-npm-results"></div></div></div></div>
+        <div class="node-pane" id="node-pane-environment"><div class="node-card"><div class="node-card-head"><h3>Visual .env Editor</h3><div class="node-actions"><button class="btn btn-sm" onclick="nodeCreateEnv()">From Example</button><button class="btn btn-sm btn-success" onclick="nodeSaveEnv()">Save</button></div></div><table class="node-env-table"><tbody id="node-env-rows"></tbody></table><button class="btn btn-sm" style="margin-top:8px" onclick="nodeAddEnvRow()">+ Variable</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><h3 style="margin-bottom:10px">Database URL</h3><div class="node-form-grid"><div class="node-field"><label>Type</label><select id="node-db-type"><option value="mysql">MySQL / MariaDB</option><option value="postgresql">PostgreSQL</option><option value="mongodb">MongoDB</option></select></div><div class="node-field"><label>Host</label><input id="node-db-host" value="127.0.0.1"></div><div class="node-field"><label>Port (optional)</label><input id="node-db-port" type="number"></div><div class="node-field"><label>Database</label><input id="node-db-name" value="app"></div><div class="node-field"><label>User</label><input id="node-db-user" value="root"></div><div class="node-field"><label>Password</label><input id="node-db-password" type="password"></div></div><button class="btn btn-sm" style="margin-top:10px" onclick="nodeInjectDatabase()">Write DATABASE_URL</button></div></div></div>
+        <div class="node-pane" id="node-pane-network"><div class="node-card"><div class="node-form-grid"><div class="node-field"><label>Local .test domain</label><input id="node-domain" placeholder="my-app"></div><div class="node-field"><label>Port</label><input id="node-port" type="number" min="1" max="65535"></div><div class="node-field"><label>SSL</label><select id="node-ssl"><option value="false">HTTP</option><option value="true">HTTPS certificate</option></select></div></div><div class="node-actions" style="margin-top:12px"><button class="btn btn-sm" onclick="nodeCheckPort()">Check Port</button><button class="btn btn-sm btn-danger" onclick="nodeKillPort()">Free Port</button><button class="btn btn-sm" onclick="nodeSetupVhost()">Configure Proxy</button><button class="btn btn-sm btn-success" onclick="nodeStartTunnel()">Cloudflare Tunnel</button><button class="btn btn-sm" onclick="nodeStopTunnel()">Stop Tunnel</button></div><div id="node-network-result" class="node-meta"></div></div></div>
+        <div class="node-pane" id="node-pane-utilities"><div class="node-card"><h3>Developer Utilities</h3><div class="node-actions" style="margin-top:12px;flex-wrap:wrap"><button class="btn btn-sm" onclick="nodeOpenCode()">VS Code</button><button class="btn btn-sm" onclick="nodeOpenTerminal()">Scoped Terminal</button><button class="btn btn-sm" onclick="nodeOpenExplorer()">Explorer</button><button class="btn btn-sm" onclick="nodeBackup()">ZIP Backup</button><button class="btn btn-sm" onclick="openNodeConsole()">Live Console</button></div></div></div>
+      </div>
+    </div>
 
     <!-- ─── DASHBOARD PANEL ─── -->
     <div class="panel active" id="panel-dashboard">
@@ -2178,7 +2205,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.21</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.22</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2341,7 +2368,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.21</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.22</div>
         </div>
       </div>
     </div>
@@ -3134,6 +3161,11 @@ DESCRIBE tablename;"></textarea>
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="modal-node-scaffold" onclick="if(event.target===this)closeModal('modal-node-scaffold')"><div class="modal"><div class="modal-header"><span>Create Node Application</span><button class="btn-icon" onclick="closeModal('modal-node-scaffold')">✕</button></div><div class="modal-body"><div class="form-group"><label class="form-label">Template</label><select class="input select" id="node-scaffold-template"><option value="vite-react">React + Vite</option><option value="vite-vue">Vue + Vite</option><option value="vite-vanilla">Vanilla + Vite</option><option value="next">Next.js</option><option value="express">Express</option></select></div><div class="form-group"><label class="form-label">Project name</label><input class="input" id="node-scaffold-name" placeholder="my-node-app"></div><div class="form-group"><label class="form-label">Node runtime</label><select class="input select" id="node-scaffold-runtime"></select></div><div class="node-meta">You will choose the parent folder after clicking Create. Dependencies are installed with the selected managed runtime.</div></div><div class="modal-footer"><button class="btn" onclick="closeModal('modal-node-scaffold')">Cancel</button><button class="btn btn-success" onclick="nodeScaffold()">Create</button></div></div></div>
+<div class="modal-overlay" id="modal-node-runtimes" onclick="if(event.target===this)closeModal('modal-node-runtimes')"><div class="modal node-modal-wide"><div class="modal-header"><span>Node Version Manager</span><button class="btn-icon" onclick="closeModal('modal-node-runtimes')">✕</button></div><div class="modal-body"><div class="node-actions"><select class="input select" id="node-runtime-filter" onchange="renderNodeRuntimes()"><option value="lts">LTS releases</option><option value="current">Current releases</option><option value="all">All releases</option></select><button class="btn btn-sm" onclick="loadNodeRuntimes(true)">Refresh Catalog</button></div><div id="node-runtime-progress" class="node-meta"></div><div class="node-runtime-list" id="node-runtime-list"></div></div></div></div>
+<div class="modal-overlay" id="modal-node-mail" onclick="if(event.target===this)closeModal('modal-node-mail')"><div class="modal node-modal-wide"><div class="modal-header"><span>Local Node Mailbox</span><button class="btn-icon" onclick="closeModal('modal-node-mail')">✕</button></div><div class="modal-body"><div class="node-actions"><input class="input" id="node-mail-port" type="number" value="1026" style="width:100px"><button class="btn btn-sm btn-success" onclick="nodeStartMail()">Start SMTP</button><button class="btn btn-sm" onclick="nodeStopMail()">Stop</button><button class="btn btn-sm btn-danger" onclick="nodeClearMail()">Clear</button></div><div class="node-meta">SMTP binds to 127.0.0.1 only. Messages are held in memory and parsed locally.</div><div class="node-mail-list" id="node-mail-list"></div></div></div></div>
+<div class="node-console" id="node-console"><div class="node-console-head"><strong style="color:#a7f3d0">LIVE CONSOLE</strong><select id="node-console-project" onchange="renderNodeConsole()"></select><input id="node-console-search" placeholder="Filter logs" oninput="renderNodeConsole()"><button class="btn btn-sm" onclick="exportNodeLogs()">Export</button><button class="btn btn-sm" onclick="clearNodeLogs()">Clear</button><button class="btn btn-sm" onclick="closeNodeConsole()">✕</button></div><div class="node-console-body" id="node-console-body"></div></div>
 <style>
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -3761,6 +3793,7 @@ function switchPanel(panel) {
   if(panel==='mail') loadMailInbox();
   if(panel==='logs') loadServerLogs();
   if(panel==='ports') loadPortManager();
+  if(panel==='node-projects') loadNodeProjects();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -9604,6 +9637,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.22': [
+    {
+      iconColor: '#22c55e',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 21 7v10l-9 5-9-5V7z"></path><path d="M8 10v4l4 2 4-2v-4"></path></svg>',
+      title: 'Complete Node.js Project Management',
+      desc: 'Install managed Node.js versions, detect and scaffold projects, run scripts, manage npm packages, monitor CPU and memory, and use scoped terminals without changing the app environment.'
+    },
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M12 8v8"></path></svg>',
+      title: 'Local Network, SSL, and Tunnels',
+      desc: 'Create safe .test hosts, WebSocket-ready Apache and NGINX proxies, local SSL certificates, protected port actions, and Cloudflare quick tunnels.'
+    },
+    {
+      iconColor: '#a78bfa',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"></path><path d="M8 9h8M8 13h5M8 17h3"></path></svg>',
+      title: 'Developer Utilities and Safety',
+      desc: 'Use the visual .env editor, database URL injection, local SMTP mailbox, filtered ZIP backups, bounded live logs, crash-loop protection, atomic state, and complete app-quit cleanup.'
+    }
+  ],
   '1.2.21': [
     {
       iconColor: '#eab308',
@@ -10131,7 +10184,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.21';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.22';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10159,7 +10212,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.21';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.22';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');
@@ -12129,6 +12182,84 @@ api.on('mail:count', count => {
 api.on('log:entry', entry => {
   appendLogEntryToUI(entry);
 });
+
+// ══════════════════════════════════════════════════════════
+// NODE.JS ECOSYSTEM
+// ══════════════════════════════════════════════════════════
+let nodeProjects=[];
+let selectedNodeProjectId=null;
+let nodeLogs=new Map();
+let nodeAvailableRuntimes=[];
+let nodeInstalledRuntimes=[];
+const selectedNodeProject=()=>nodeProjects.find(project=>project.id===selectedNodeProjectId);
+
+async function loadNodeProjects(){
+  const result=await api.nodeEcosystem.projects();
+  nodeProjects=Array.isArray(result)?result:[];
+  if(selectedNodeProjectId&&!nodeProjects.some(project=>project.id===selectedNodeProjectId))selectedNodeProjectId=null;
+  renderNodeProjects();
+}
+function renderNodeProjects(){
+  const grid=document.getElementById('node-project-grid');
+  if(!grid)return;
+  if(!nodeProjects.length){grid.innerHTML='<div class="node-empty">No Node projects yet. Add an existing package.json project.</div>';return;}
+  grid.innerHTML=nodeProjects.map(project=>`<div class="node-card ${project.runtime?.running?'running':''}" onclick="selectNodeProject('${project.id}')"><div class="node-card-head"><h3>${escHtml(project.name)}</h3><span class="node-badge">${project.runtime?.running?'RUNNING':'STOPPED'}</span></div><div class="node-meta">${escHtml(project.framework||'Node')} · Node ${escHtml(project.nodeVersion||'not selected')}<br>${escHtml(project.path)}<br>127.0.0.1:${Number(project.port)||3000}<br><span id="node-resource-${project.id}">${project.runtime?.running?'Reading CPU / RAM...':'CPU — · RAM —'}</span></div><div class="node-actions"><button class="btn btn-sm ${project.runtime?.running?'btn-danger':'btn-success'}" onclick="event.stopPropagation();${project.runtime?.running?'stopNodeProject':'startNodeProject'}('${project.id}')">${project.runtime?.running?'Stop':'Start'}</button><button class="btn btn-sm" onclick="event.stopPropagation();openNodeConsole('${project.id}')">Console</button><button class="btn btn-sm" onclick="event.stopPropagation();removeNodeProject('${project.id}')">Remove</button></div></div>`).join('');
+  updateNodeConsoleProjects();
+  refreshNodeResourceStats();
+}
+async function refreshNodeResourceStats(){for(const project of nodeProjects.filter(item=>item.runtime?.running)){const result=await api.nodeEcosystem.resources(project.id);const element=document.getElementById(`node-resource-${project.id}`);if(element)element.textContent=result.success?`CPU ${result.cpu}% · RAM ${result.memoryMB} MB`:'CPU — · RAM —'}}
+async function addNodeProject(){const result=await api.nodeEcosystem.browseProject();if(result?.success){toast(result.alreadyExists?'Project already registered':'Node project added','success');await loadNodeProjects();selectNodeProject(result.project.id)}else if(!result?.canceled)toast(result?.error||'Could not add project','error')}
+async function removeNodeProject(id){if(!confirm('Remove this project from C-Script? Project files will not be deleted.'))return;const result=await api.nodeEcosystem.removeProject(id);if(result.success){if(selectedNodeProjectId===id)selectedNodeProjectId=null;await loadNodeProjects()}else toast(result.error||'Could not remove project','error')}
+async function startNodeProject(id){const result=await api.nodeEcosystem.start(id);toast(result.success?'Node application started':result.error,result.success?'success':'error');await loadNodeProjects()}
+async function stopNodeProject(id){const result=await api.nodeEcosystem.stop(id);toast(result.success?'Node application stopped':result.error,result.success?'success':'error');await loadNodeProjects()}
+function selectNodeProject(id){selectedNodeProjectId=id;const project=selectedNodeProject();if(!project)return;document.getElementById('node-project-prompt').style.display='none';document.getElementById('node-scripts-content').style.display='block';document.getElementById('node-domain').value=project.domain||project.name;document.getElementById('node-port').value=project.port||3000;document.getElementById('node-ssl').value=String(Boolean(project.enableSSL));document.getElementById('node-script-buttons').innerHTML=(project.scripts||[]).map(script=>`<button class="btn btn-sm" title="${escHtml(script.command)}" onclick="nodeRunScript('${escAttr(script.name)}')">▶ ${escHtml(script.name)}</button>`).join('')||'<span class="node-meta">No package scripts detected.</span>';loadNodeEnv()}
+function switchNodeTab(name){document.querySelectorAll('.node-tab').forEach(item=>item.classList.toggle('active',item.dataset.nodeTab===name));document.querySelectorAll('.node-pane').forEach(item=>item.classList.toggle('active',item.id===`node-pane-${name}`));if(name==='environment')loadNodeEnv()}
+async function nodeRunScript(script){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');await api.nodeEcosystem.updateProject(project.id,{startScript:script});project.startScript=script;await startNodeProject(project.id)}
+async function nodeInstallAll(){return nodeManageNpm('installAll','')}
+async function nodeManageNpm(action,packageName,isDev=false){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');openNodeConsole(project.id);const result=await api.nodeEcosystem.manageNpm({projectId:project.id,action,packageName,isDev});toast(result.success?'Package operation completed':result.error,result.success?'success':'error');await loadNodeProjects()}
+async function nodeSearchNpm(){const query=document.getElementById('node-npm-query').value.trim();if(!query)return;const holder=document.getElementById('node-npm-results');holder.innerHTML='<div class="node-meta">Searching npm...</div>';const result=await api.nodeEcosystem.searchNpm(query);holder.innerHTML=result.success?(result.objects||[]).slice(0,10).map(item=>`<div class="node-runtime-row"><span><strong>${escHtml(item.package.name)}</strong><br><small>${escHtml(item.package.description||'')}</small></span><button class="btn btn-sm" onclick="nodeManageNpm('install','${escAttr(item.package.name)}')">Install</button><button class="btn btn-sm" onclick="nodeManageNpm('install','${escAttr(item.package.name)}',true)">Dev</button></div>`).join(''):`<div class="node-meta">${escHtml(result.error)}</div>`}
+async function loadNodeEnv(){const project=selectedNodeProject();if(!project)return;const result=await api.nodeEcosystem.readEnv(project.id);const body=document.getElementById('node-env-rows');body.innerHTML='';Object.entries(result.entries||{}).forEach(([key,value])=>nodeAddEnvRow(key,value));if(!body.children.length)nodeAddEnvRow()}
+function nodeAddEnvRow(key='',value=''){const row=document.createElement('tr');row.innerHTML=`<td><input class="node-env-key" placeholder="KEY" value="${escHtml(key)}"></td><td><input class="node-env-value" placeholder="value" value="${escHtml(value)}"></td><td><button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">×</button></td>`;document.getElementById('node-env-rows').appendChild(row)}
+async function nodeSaveEnv(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const entries={};for(const row of document.querySelectorAll('#node-env-rows tr')){const key=row.querySelector('.node-env-key').value.trim();if(key)entries[key]=row.querySelector('.node-env-value').value}const result=await api.nodeEcosystem.writeEnv(project.id,entries);toast(result.success?'.env saved':result.error,result.success?'success':'error')}
+async function nodeCreateEnv(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const result=await api.nodeEcosystem.createEnv(project.id);toast(result.success?'.env created from example':result.error,result.success?'success':'error');if(result.success)loadNodeEnv()}
+async function nodeCheckPort(){const port=Number(document.getElementById('node-port').value);const result=await api.nodeEcosystem.portStatus(port);document.getElementById('node-network-result').textContent=result.success?(result.occupied?`Port ${port} is occupied by PID ${result.pids.join(', ')||'unknown'}.`:`Port ${port} is available.`):result.error}
+async function nodeKillPort(){const port=Number(document.getElementById('node-port').value);if(!confirm(`Terminate the process tree using port ${port}?`))return;const result=await api.nodeEcosystem.killPort(port);toast(result.success?`Port ${port} is free`:result.error,result.success?'success':'error');nodeCheckPort()}
+async function nodeSetupVhost(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const options={domain:document.getElementById('node-domain').value,port:Number(document.getElementById('node-port').value),enableSSL:document.getElementById('node-ssl').value==='true'};const result=await api.nodeEcosystem.setupVhost(project.id,options);document.getElementById('node-network-result').textContent=result.success?`Configured ${result.url}. Proxy files: ${result.nginxPath}`:result.error;toast(result.success?'Local proxy configured':result.error,result.success?'success':'error')}
+async function nodeStartTunnel(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');document.getElementById('node-network-result').textContent='Starting Cloudflare quick tunnel...';const result=await api.nodeEcosystem.startTunnel(project.id);document.getElementById('node-network-result').textContent=result.success?result.url:result.error;toast(result.success?'Public tunnel ready':result.error,result.success?'success':'error')}
+async function nodeStopTunnel(){const project=selectedNodeProject();if(!project)return;const result=await api.nodeEcosystem.stopTunnel(project.id);toast(result.success?'Tunnel stopped':result.error,result.success?'success':'error')}
+async function nodeOpenCode(){const project=selectedNodeProject();if(project){const r=await api.nodeEcosystem.openCode(project.id);if(!r.success)toast(r.error,'error')}}
+async function nodeOpenTerminal(){const project=selectedNodeProject();if(project){const r=await api.nodeEcosystem.openTerminal(project.id);if(!r.success)toast(r.error,'error')}}
+async function nodeOpenExplorer(){const project=selectedNodeProject();if(project){const r=await api.nodeEcosystem.openExplorer(project.id);if(!r.success)toast(r.error,'error')}}
+async function nodeBackup(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const result=await api.nodeEcosystem.backup(project.id);if(!result.canceled)toast(result.success?`Backup created (${Math.round(result.bytes/1024)} KB)`:result.error,result.success?'success':'error')}
+function openNodeConsole(id){if(id)selectedNodeProjectId=id;document.getElementById('node-console').classList.add('open');updateNodeConsoleProjects();renderNodeConsole()}
+function closeNodeConsole(){document.getElementById('node-console').classList.remove('open')}
+function updateNodeConsoleProjects(){const select=document.getElementById('node-console-project');if(!select)return;const value=select.value||selectedNodeProjectId;select.innerHTML=nodeProjects.map(project=>`<option value="${project.id}">${escHtml(project.name)}</option>`).join('');if(nodeProjects.some(project=>project.id===value))select.value=value}
+function renderNodeConsole(){const id=document.getElementById('node-console-project').value||selectedNodeProjectId;const filter=document.getElementById('node-console-search').value.toLowerCase();const entries=(nodeLogs.get(id)||[]).filter(entry=>!filter||entry.message.toLowerCase().includes(filter));document.getElementById('node-console-body').innerHTML=entries.map(entry=>`<div class="node-log-${escHtml(entry.level)}"><span style="color:#64748b">${escHtml(entry.timestamp?.slice(11,19)||'')}</span> ${escHtml(entry.message)}</div>`).join('');const body=document.getElementById('node-console-body');body.scrollTop=body.scrollHeight}
+async function clearNodeLogs(){const id=document.getElementById('node-console-project').value||selectedNodeProjectId;if(!id)return;await api.nodeEcosystem.clearLogs(id);nodeLogs.set(id,[]);renderNodeConsole()}
+function exportNodeLogs(){const id=document.getElementById('node-console-project').value||selectedNodeProjectId;const text=(nodeLogs.get(id)||[]).map(entry=>`${entry.timestamp} [${entry.level}] ${entry.message}`).join('\n');const blob=new Blob([text],{type:'text/plain'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`node-console-${Date.now()}.log`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+async function nodeInjectDatabase(){const project=selectedNodeProject();if(!project)return toast('Select a project','warn');const config={type:document.getElementById('node-db-type').value,host:document.getElementById('node-db-host').value,port:Number(document.getElementById('node-db-port').value)||undefined,database:document.getElementById('node-db-name').value,user:document.getElementById('node-db-user').value,password:document.getElementById('node-db-password').value};const result=await api.nodeEcosystem.injectDatabase(project.id,config);toast(result.success?'DATABASE_URL updated':result.error,result.success?'success':'error');if(result.success)loadNodeEnv()}
+async function openNodeScaffold(){nodeInstalledRuntimes=await api.nodeEcosystem.installedRuntimes();if(!nodeInstalledRuntimes.length){toast('Install a Node.js runtime first','warn');return openNodeRuntimeManager()}document.getElementById('node-scaffold-runtime').innerHTML=nodeInstalledRuntimes.map(item=>`<option value="${escHtml(item.version)}">${escHtml(item.version)}</option>`).join('');openModal('modal-node-scaffold')}
+async function nodeScaffold(){const data={template:document.getElementById('node-scaffold-template').value,name:document.getElementById('node-scaffold-name').value.trim(),nodeVersion:document.getElementById('node-scaffold-runtime').value};if(!data.name)return toast('Enter a project name','warn');closeModal('modal-node-scaffold');openNodeConsole();const result=await api.nodeEcosystem.scaffold(data);toast(result.success?'Node application created':result.error,result.success?'success':'error');if(result.success){await loadNodeProjects();selectNodeProject(result.registration?.project?.id)}}
+async function openNodeRuntimeManager(){openModal('modal-node-runtimes');await loadNodeRuntimes()}
+async function loadNodeRuntimes(force=false){const holder=document.getElementById('node-runtime-list');holder.innerHTML='<div class="node-meta">Loading official Node.js catalog...</div>';if(force||!nodeAvailableRuntimes.length)nodeAvailableRuntimes=await api.nodeEcosystem.availableRuntimes();nodeInstalledRuntimes=await api.nodeEcosystem.installedRuntimes();renderNodeRuntimes()}
+function renderNodeRuntimes(){const filter=document.getElementById('node-runtime-filter').value;const installed=new Set(nodeInstalledRuntimes.map(item=>item.version));const versions=(nodeAvailableRuntimes||[]).filter(item=>filter==='all'||(filter==='lts'&&item.lts)||(filter==='current'&&item.current)).slice(0,50);document.getElementById('node-runtime-list').innerHTML=versions.map(item=>`<div class="node-runtime-row"><span><strong>${escHtml(item.version)}</strong> <small>${item.lts?`LTS ${escHtml(item.lts)}`:'Current'} · ${escHtml(item.date)}</small></span>${installed.has(item.version)?`<button class="btn btn-sm" onclick="nodeSetGlobalRuntime('${item.version}')">Use globally</button><button class="btn btn-sm btn-danger" onclick="nodeDeleteRuntime('${item.version}')">Remove</button>`:`<button class="btn btn-sm btn-success" onclick="nodeInstallRuntime('${item.version}')">Install</button>`}</div>`).join('')||'<div class="node-empty">No matching versions.</div>'}
+async function nodeInstallRuntime(version){const result=await api.nodeEcosystem.installRuntime(version);toast(result.success?`${version} installed`:result.error,result.success?'success':'error');await loadNodeRuntimes()}
+async function nodeDeleteRuntime(version){if(!confirm(`Remove Node.js ${version}?`))return;const result=await api.nodeEcosystem.deleteRuntime(version);toast(result.success?`${version} removed`:result.error,result.success?'success':'error');await loadNodeRuntimes()}
+async function nodeSetGlobalRuntime(version){const result=await api.nodeEcosystem.setGlobalRuntime(version);toast(result.success?`User PATH now prefers ${version}`:result.error,result.success?'success':'error')}
+async function openNodeMailbox(){openModal('modal-node-mail');await refreshNodeMail()}
+async function refreshNodeMail(){const emails=await api.nodeEcosystem.listMail();document.getElementById('node-mail-list').innerHTML=(emails||[]).map(mail=>`<div class="node-mail-row"><span><strong>${escHtml(mail.subject)}</strong><br><small>${escHtml(mail.from)} → ${escHtml(mail.to)}</small><details><summary>Message</summary><pre style="white-space:pre-wrap">${escHtml(mail.text||mail.html)}</pre></details></span></div>`).join('')||'<div class="node-empty">No captured messages.</div>'}
+async function nodeStartMail(){const result=await api.nodeEcosystem.startMail(Number(document.getElementById('node-mail-port').value));toast(result.success?'Local SMTP catcher started':result.error,result.success?'success':'error')}
+async function nodeStopMail(){const result=await api.nodeEcosystem.stopMail();toast(result.success?'Local SMTP catcher stopped':result.error,result.success?'success':'error')}
+async function nodeClearMail(){await api.nodeEcosystem.clearMail();refreshNodeMail()}
+if(api.nodeEcosystem){
+  api.nodeEcosystem.onLog(entry=>{const logs=nodeLogs.get(entry.projectId)||[];logs.push(entry);if(logs.length>1000)logs.splice(0,logs.length-1000);nodeLogs.set(entry.projectId,logs);if(document.getElementById('node-console')?.classList.contains('open'))renderNodeConsole()});
+  api.nodeEcosystem.onTaskLog(entry=>{const id=entry.projectId||selectedNodeProjectId;if(!id)return;const logs=nodeLogs.get(id)||[];logs.push({...entry,projectId:id});if(logs.length>1000)logs.splice(0,logs.length-1000);nodeLogs.set(id,logs);renderNodeConsole()});
+  api.nodeEcosystem.onStatus(()=>loadNodeProjects());
+  api.nodeEcosystem.onRuntimeProgress(progress=>{const element=document.getElementById('node-runtime-progress');if(element)element.textContent=`${progress.message||progress.stage}${progress.percent!=null?` · ${progress.percent}%`:''}`});
+  api.nodeEcosystem.onTunnelUrl(data=>{if(data.projectId===selectedNodeProjectId)document.getElementById('node-network-result').textContent=data.url});
+  api.nodeEcosystem.onMail(()=>refreshNodeMail());
+}
+
 </script>
 </body>
 </html>

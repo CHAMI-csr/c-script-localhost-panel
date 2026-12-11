@@ -297,6 +297,53 @@ contextBridge.exposeInMainWorld('electronAPI', {
     openPath: (path) => ipcRenderer.invoke('shell:open-path', path)
   },
 
+  // ── Node.js Ecosystem ──────────────────────────────────────────────────────
+  nodeEcosystem: {
+    projects: () => ipcRenderer.invoke('node-ecosystem:projects'),
+    browseProject: () => ipcRenderer.invoke('node-ecosystem:browse-project'),
+    addProject: (data) => ipcRenderer.invoke('node-ecosystem:add-project', data),
+    updateProject: (id, changes) => ipcRenderer.invoke('node-ecosystem:update-project', id, changes),
+    removeProject: (id) => ipcRenderer.invoke('node-ecosystem:remove-project', id),
+    scanProject: (projectPath) => ipcRenderer.invoke('node-ecosystem:scan-project', projectPath),
+    availableRuntimes: () => ipcRenderer.invoke('node-ecosystem:runtime-available'),
+    installedRuntimes: () => ipcRenderer.invoke('node-ecosystem:runtime-installed'),
+    installRuntime: (version) => ipcRenderer.invoke('node-ecosystem:runtime-install', version),
+    deleteRuntime: (version) => ipcRenderer.invoke('node-ecosystem:runtime-delete', version),
+    setGlobalRuntime: (version) => ipcRenderer.invoke('node-ecosystem:runtime-global', version),
+    scaffold: (data) => ipcRenderer.invoke('node-ecosystem:scaffold', data),
+    searchNpm: (query) => ipcRenderer.invoke('node-ecosystem:npm-search', query),
+    manageNpm: (data) => ipcRenderer.invoke('node-ecosystem:npm-manage', data),
+    start: (id) => ipcRenderer.invoke('node-ecosystem:start', id),
+    stop: (id) => ipcRenderer.invoke('node-ecosystem:stop', id),
+    status: (id) => ipcRenderer.invoke('node-ecosystem:status-one', id),
+    logs: (id) => ipcRenderer.invoke('node-ecosystem:logs', id),
+    clearLogs: (id) => ipcRenderer.invoke('node-ecosystem:logs-clear', id),
+    resources: (id) => ipcRenderer.invoke('node-ecosystem:resources', id),
+    portStatus: (port) => ipcRenderer.invoke('node-ecosystem:port-status', port),
+    killPort: (port) => ipcRenderer.invoke('node-ecosystem:port-kill', port),
+    setupVhost: (id, options) => ipcRenderer.invoke('node-ecosystem:vhost', id, options),
+    startTunnel: (id) => ipcRenderer.invoke('node-ecosystem:tunnel-start', id),
+    stopTunnel: (id) => ipcRenderer.invoke('node-ecosystem:tunnel-stop', id),
+    readEnv: (id) => ipcRenderer.invoke('node-ecosystem:env-read', id),
+    writeEnv: (id, entries) => ipcRenderer.invoke('node-ecosystem:env-write', id, entries),
+    createEnv: (id) => ipcRenderer.invoke('node-ecosystem:env-create', id),
+    injectDatabase: (id, config) => ipcRenderer.invoke('node-ecosystem:env-database', id, config),
+    startMail: (port) => ipcRenderer.invoke('node-ecosystem:mail-start', port),
+    listMail: () => ipcRenderer.invoke('node-ecosystem:mail-list'),
+    clearMail: () => ipcRenderer.invoke('node-ecosystem:mail-clear'),
+    stopMail: () => ipcRenderer.invoke('node-ecosystem:mail-stop'),
+    backup: (id) => ipcRenderer.invoke('node-ecosystem:backup', id),
+    openCode: (id) => ipcRenderer.invoke('node-ecosystem:open-code', id),
+    openTerminal: (id) => ipcRenderer.invoke('node-ecosystem:open-terminal', id),
+    openExplorer: (id) => ipcRenderer.invoke('node-ecosystem:open-explorer', id),
+    onLog: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:log', listener); return () => ipcRenderer.removeListener('node-ecosystem:log', listener); },
+    onTaskLog: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:task-log', listener); return () => ipcRenderer.removeListener('node-ecosystem:task-log', listener); },
+    onStatus: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:status', listener); return () => ipcRenderer.removeListener('node-ecosystem:status', listener); },
+    onRuntimeProgress: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:runtime-progress', listener); return () => ipcRenderer.removeListener('node-ecosystem:runtime-progress', listener); },
+    onTunnelUrl: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:tunnel-url', listener); return () => ipcRenderer.removeListener('node-ecosystem:tunnel-url', listener); },
+    onMail: (callback) => { const listener = (_event, data) => callback(data); ipcRenderer.on('node-ecosystem:mail', listener); return () => ipcRenderer.removeListener('node-ecosystem:mail', listener); }
+  },
+
   // ── Theme ──────────────────────────────────────────────────────────────────
   theme: {
     set: (themeName) => ipcRenderer.invoke('theme:set', themeName)

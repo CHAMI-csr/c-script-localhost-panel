@@ -1,7 +1,7 @@
 {
   "name": "c-script-localhost-panel",
   "productName": "C-Script LocalHost Panel",
-  "version": "1.2.21",
+  "version": "1.2.22",
   "description": "C-Script LocalHost Panel — local PHP & MySQL development environment",
   "repository": {
     "type": "git",
@@ -78,7 +78,11 @@
     "electron-builder": "^26.18.0"
   },
   "dependencies": {
+    "adm-zip": "^0.6.1",
     "electron-updater": "^6.8.9",
-    "mysql2": "^3.24.4"
+    "mailparser": "^3.15.4",
+    "mysql2": "^3.24.4",
+    "pidusage": "^4.0.1",
+    "smtp-server": "^3.21.11"
   }
 }

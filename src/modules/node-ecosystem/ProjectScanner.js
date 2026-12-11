@@ -11,6 +11,19 @@ function stripAnsi(value) {
     .replace(/\u001B\[[0-?]*[ -/]*[@-~]/g, '');
 }
 
+const COMPONENT_CATALOG = Object.freeze([
+  { id: 'tailwind', name: 'Tailwind CSS', description: 'Utility-first styling', packages: ['tailwindcss'], vitePackages: ['tailwindcss', '@tailwindcss/vite'], nextPackages: ['tailwindcss', '@tailwindcss/postcss', 'postcss'], dev: true, frameworks: ['React/Vite', 'Vite', 'Vue/Nuxt', 'Next.js'] },
+  { id: 'typescript', name: 'TypeScript', description: 'Static type checking', packages: ['typescript', '@types/node'], reactPackages: ['typescript', '@types/node', '@types/react', '@types/react-dom'], dev: true },
+  { id: 'eslint', name: 'ESLint', description: 'JavaScript and TypeScript linting', packages: ['eslint'], dev: true },
+  { id: 'prettier', name: 'Prettier', description: 'Consistent code formatting', packages: ['prettier'], dev: true },
+  { id: 'vitest', name: 'Vitest', description: 'Fast unit testing for Vite projects', packages: ['vitest'], dev: true, frameworks: ['React/Vite', 'Vite', 'Vue/Nuxt'] },
+  { id: 'react-router', name: 'React Router', description: 'Client-side routing', packages: ['react-router-dom'], dev: false, frameworks: ['React/Vite', 'React'] },
+  { id: 'tanstack-query', name: 'TanStack Query', description: 'Server-state and data fetching', packages: ['@tanstack/react-query'], dev: false, frameworks: ['React/Vite', 'React', 'Next.js'] },
+  { id: 'axios', name: 'Axios', description: 'HTTP client', packages: ['axios'], dev: false },
+  { id: 'zustand', name: 'Zustand', description: 'Lightweight application state', packages: ['zustand'], dev: false, frameworks: ['React/Vite', 'React', 'Next.js'] },
+  { id: 'lucide-react', name: 'Lucide Icons', description: 'React icon components', packages: ['lucide-react'], dev: false, frameworks: ['React/Vite', 'React', 'Next.js'] }
+]);
+
 class ProjectScanner {
   constructor(options = {}) {
     this.runtimeManager = options.runtimeManager;
@@ -22,6 +35,38 @@ class ProjectScanner {
     if (!fs.existsSync(packagePath)) throw new Error('package.json was not found in this project.');
     try { return { packagePath, packageJson: JSON.parse(fs.readFileSync(packagePath, 'utf8')) }; }
     catch (error) { throw new Error(`Invalid package.json: ${error.message}`); }
+  }
+
+  _componentPackages(component, framework, dependencies) {
+    if (component.id === 'tailwind') {
+      if (/vite/i.test(framework)) return component.vitePackages;
+      if (framework === 'Next.js') return component.nextPackages;
+    }
+    if (component.id === 'typescript' && (dependencies.react || /react|next/i.test(framework))) return component.reactPackages;
+    return component.packages;
+  }
+
+  _buildComponentInventory(framework, packageJson) {
+    const production = packageJson.dependencies || {};
+    const development = packageJson.devDependencies || {};
+    const all = { ...production, ...development };
+    return COMPONENT_CATALOG
+      .filter(component => !component.frameworks || component.frameworks.includes(framework))
+      .map(component => {
+        const packages = this._componentPackages(component, framework, all);
+        const installedPackages = packages.filter(name => Object.prototype.hasOwnProperty.call(all, name));
+        return {
+          id: component.id,
+          name: component.name,
+          description: component.description,
+          packages,
+          dev: component.dev,
+          installed: installedPackages.length === packages.length,
+          partial: installedPackages.length > 0 && installedPackages.length < packages.length,
+          installedPackages,
+          versions: Object.fromEntries(installedPackages.map(name => [name, all[name]]))
+        };
+      });
   }
 
   scanProject(projectPath) {
@@ -55,6 +100,11 @@ class ProjectScanner {
       version: packageJson.version || '0.0.0',
       framework,
       scripts,
+      dependencies: [
+        ...Object.entries(packageJson.dependencies || {}).map(([name, version]) => ({ name, version, type: 'production' })),
+        ...Object.entries(packageJson.devDependencies || {}).map(([name, version]) => ({ name, version, type: 'development' }))
+      ].sort((a, b) => a.name.localeCompare(b.name)),
+      components: this._buildComponentInventory(framework, packageJson),
       defaultPort,
       hasNodeModules: fs.existsSync(path.join(root, 'node_modules')),
       hasDependencies: Object.keys(dependencies).length > 0,
@@ -143,6 +193,28 @@ class ProjectScanner {
     const args = ['run', name];
     if (Array.isArray(scriptArgs) && scriptArgs.length) args.push('--', ...scriptArgs.map(String));
     return this._runNodeTool(nodeVersion, root, args, onLog);
+  }
+
+  async installProjectComponent(projectPath, componentId, nodeVersion, onLog) {
+    const root = path.resolve(projectPath);
+    const { packageJson } = this._readPackage(root);
+    const scanned = this.scanProject(root);
+    const component = COMPONENT_CATALOG.find(item => item.id === componentId);
+    if (!component || (component.frameworks && !component.frameworks.includes(scanned.framework))) {
+      return { success: false, error: 'This component is not available for the detected project framework.' };
+    }
+    const all = { ...(packageJson.dependencies || {}), ...(packageJson.devDependencies || {}) };
+    const packages = this._componentPackages(component, scanned.framework, all);
+    const missing = packages.filter(name => !Object.prototype.hasOwnProperty.call(all, name));
+    if (!missing.length) return { success: true, alreadyInstalled: true, project: scanned };
+    const args = ['install', ...missing, ...(component.dev ? ['--save-dev'] : [])];
+    const result = await this._runNodeTool(nodeVersion, root, args, onLog);
+    if (!result.success) return result;
+    return {
+      success: true,
+      component: { id: component.id, name: component.name, packages: missing },
+      project: this.scanProject(root)
+    };
   }
 
   async manageNpmPackages(projectPath, action, pkgName, isDev, nodeVersion, onLog) {

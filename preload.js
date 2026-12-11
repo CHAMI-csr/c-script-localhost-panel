@@ -313,6 +313,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     scaffold: (data) => ipcRenderer.invoke('node-ecosystem:scaffold', data),
     searchNpm: (query) => ipcRenderer.invoke('node-ecosystem:npm-search', query),
     manageNpm: (data) => ipcRenderer.invoke('node-ecosystem:npm-manage', data),
+    installComponent: (projectId, componentId) => ipcRenderer.invoke('node-ecosystem:component-install', projectId, componentId),
     start: (id) => ipcRenderer.invoke('node-ecosystem:start', id),
     runScript: (id, scriptName) => ipcRenderer.invoke('node-ecosystem:run-script', id, scriptName),
     openPreview: (id) => ipcRenderer.invoke('node-ecosystem:open-preview', id),

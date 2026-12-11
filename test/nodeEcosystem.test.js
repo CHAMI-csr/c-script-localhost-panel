@@ -83,6 +83,10 @@ test('project scanner detects framework, scripts, package manager, port, and nod
   assert.equal(result.packageManager, 'pnpm');
   assert.equal(result.hasNodeModules, true);
   assert.deepEqual(result.scripts.map(item => item.name), ['dev']);
+  assert.ok(result.dependencies.some(item => item.name === 'vite' && item.type === 'production'));
+  const tailwind = result.components.find(item => item.id === 'tailwind');
+  assert.deepEqual(tailwind.packages, ['tailwindcss', '@tailwindcss/vite']);
+  assert.equal(tailwind.installed, false);
 });
 
 test('Express scaffolding and npm package operations stay in the selected runtime runner', async () => {
@@ -95,10 +99,13 @@ test('Express scaffolding and npm package operations stay in the selected runtim
   assert.equal(scaffold.project.framework, 'Express');
   assert.deepEqual(calls[0].args, ['install']);
   assert.equal(calls[0].version, 'v22.1.0');
+  const component = await scanner.installProjectComponent(scaffold.projectPath, 'typescript', 'v22.1.0');
+  assert.equal(component.success, true);
+  assert.deepEqual(calls[1].args, ['install', 'typescript', '@types/node', '--save-dev']);
   const managed = await scanner.manageNpmPackages(scaffold.projectPath, 'install', '@scope/pkg', true, 'v22.1.0');
   assert.equal(managed.success, true);
-  assert.deepEqual(calls[1].args, ['install', '@scope/pkg', '--save-dev']);
-  assert.equal(calls[1].cwd, scaffold.projectPath);
+  assert.deepEqual(calls[2].args, ['install', '@scope/pkg', '--save-dev']);
+  assert.equal(calls[2].cwd, scaffold.projectPath);
 });
 
 test('preview start automatically builds, pins Vite host and port, and waits until ready', async () => {
@@ -355,6 +362,10 @@ test('renderer and preload expose build-aware in-app preview controls', () => {
   const renderer = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
   assert.match(preload, /runScript: \(id, scriptName\).*node-ecosystem:run-script/);
   assert.match(preload, /openPreview: \(id\).*node-ecosystem:open-preview/);
+  assert.match(preload, /installComponent: \(projectId, componentId\).*node-ecosystem:component-install/);
+  assert.match(renderer, /Project Components/);
+  assert.match(renderer, /Tailwind CSS|component\.name/);
+  assert.match(renderer, /Installed Dependencies/);
   assert.match(renderer, /Start & Open/);
   assert.match(renderer, /build & preview/);
   assert.match(renderer, /browserGo\(result\.url/);

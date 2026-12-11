@@ -90,6 +90,8 @@ class NodeEcosystemController {
       path: resolved,
       framework: scanned.framework,
       scripts: scanned.scripts,
+      dependencies: scanned.dependencies,
+      components: scanned.components,
       packageManager: scanned.packageManager,
       port: Number(overrides.port) || scanned.defaultPort,
       nodeVersion: overrides.nodeVersion || this.runtimeManager.listInstalledVersions()[0]?.version || '',
@@ -145,6 +147,8 @@ class NodeEcosystemController {
     project.name = scanned.name;
     project.framework = scanned.framework;
     project.scripts = scanned.scripts;
+    project.dependencies = scanned.dependencies;
+    project.components = scanned.components;
     project.packageManager = scanned.packageManager;
     if (!project.scripts.some(script => script.name === project.startScript)) project.startScript = scanned.recommendedScript;
     return scanned;
@@ -323,6 +327,10 @@ class NodeEcosystemController {
     this._handle('node-ecosystem:npm-manage', safe(async (_event, data) => {
       const project = this._project(data.projectId);
       return this.projectScanner.manageNpmPackages(project.path, data.action, data.packageName, data.isDev, project.nodeVersion, log => this._send('node-ecosystem:task-log', { ...log, projectId: project.id }));
+    }));
+    this._handle('node-ecosystem:component-install', safe(async (_event, projectId, componentId) => {
+      const project = this._project(projectId);
+      return this.projectScanner.installProjectComponent(project.path, componentId, project.nodeVersion, log => this._emitTaskLog(project.id, log));
     }));
 
     this._handle('node-ecosystem:start', safe((_event, id) => this.startProject(id)));

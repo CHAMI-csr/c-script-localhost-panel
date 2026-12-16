@@ -384,3 +384,136 @@ test('cleanup stops all applications, tunnels, and SMTP service', async () => {
   assert.equal(result.success, true);
   assert.deepEqual([processCleanup, tunnelCleanup, mailCleanup], [true, true, true]);
 });
+
+
+test('interactive process input is newline terminated, echoed, bounded, and safe after exit', async () => {
+  const runner = new ProcessRunner({ runtimeManager: {} });
+  const writes = [];
+  const emitted = [];
+  const child = {
+    exitCode: null,
+    stdin: { destroyed: false, writable: true, write: (value, encoding, callback) => { writes.push({ value, encoding }); callback(); } }
+  };
+  runner.processes.set('interactive', { child, onLog: entry => emitted.push(entry) });
+  assert.deepEqual(await runner.sendInput('interactive', 'yes'), { success: true });
+  assert.deepEqual(writes, [{ value: 'yes\n', encoding: 'utf8' }]);
+  assert.equal(emitted[0].level, 'input');
+  assert.equal(emitted[0].message, '> yes');
+  assert.equal((await runner.sendInput('interactive', 'x'.repeat(16385))).success, false);
+  child.exitCode = 0;
+  assert.equal((await runner.sendInput('interactive', 'late')).success, false);
+  child.exitCode = null;
+  child.stdin.destroyed = true;
+  assert.equal((await runner.sendInput('interactive', 'destroyed')).success, false);
+});
+
+test('repository import uses shell-free clone arguments with spaced destinations and scans the project', async () => {
+  const root = temporary('repository space');
+  const scanner = new ProjectScanner({ runtimeManager: {} });
+  let invocation;
+  scanner._runExternal = async (executable, args, cwd, onLog) => {
+    invocation = { executable, args, cwd, onLog };
+    const destination = args.at(-1);
+    projectAt(path.dirname(destination), path.basename(destination));
+    return { success: true };
+  };
+  const result = await scanner.importFromRepository('https://github.com/example/starter.git', 'my app'.replace(' ', '-'), path.join(root, 'target with spaces'), () => {});
+  assert.equal(result.success, true);
+  assert.equal(result.method, 'git');
+  assert.equal(invocation.executable, 'git');
+  assert.deepEqual(invocation.args.slice(0, 6), ['clone', '--progress', '--depth', '1', '--', 'https://github.com/example/starter.git']);
+  assert.equal(invocation.args.at(-1), path.join(root, 'target with spaces', 'my-app'));
+  assert.equal(result.project.framework, 'React/Vite');
+  assert.equal(result.project.hasNodeModules, false);
+});
+
+test('repository import falls back to a public GitHub archive and rejects unsafe repository URLs', async () => {
+  const root = temporary('repository-fallback');
+  const scanner = new ProjectScanner({ runtimeManager: {} });
+  scanner._runExternal = async () => ({ success: false, code: 'ENOENT', error: 'git unavailable' });
+  let fallbackUrl;
+  scanner._importGithubArchive = async (url, destination) => {
+    fallbackUrl = url;
+    projectAt(path.dirname(destination), path.basename(destination));
+    return { success: true, method: 'zip' };
+  };
+  const result = await scanner.importFromRepository('https://github.com/example/starter', 'starter', root);
+  assert.equal(result.success, true);
+  assert.equal(result.method, 'zip');
+  assert.equal(fallbackUrl, 'https://github.com/example/starter');
+  assert.throws(() => scanner._validateRepositoryUrl('https://user:secret@github.com/example/starter'), /embedded credentials/);
+  assert.equal(scanner._githubArchiveUrl('https://github.com/example/starter.git'), 'https://github.com/example/starter/archive/HEAD.zip');
+});
+
+test('scaffolding persists optimistic progress, ready state, and reusable custom templates', async () => {
+  const root = temporary('optimistic-scaffold');
+  const sent = [];
+  const controller = new NodeEcosystemController({ appRoot: path.join(root, 'state'), getWindow: () => ({ isDestroyed: () => false, webContents: { isDestroyed: () => false, send: (channel, data) => sent.push({ channel, data }) } }) });
+  controller.projectScanner.importFromRepository = async (_url, name, target, progress) => {
+    progress({ level: 'info', message: 'Cloning objects' });
+    const projectPath = projectAt(target, name);
+    return { success: true, projectPath, project: controller.projectScanner.scanProject(projectPath), method: 'git' };
+  };
+  const result = await controller.scaffoldProject({ template: 'custom', repositoryUrl: 'https://github.com/example/starter', name: 'starter', nodeVersion: 'v22.1.0', saveCustomTemplate: true, templateName: 'Company starter' }, root);
+  assert.equal(result.success, true);
+  assert.equal(controller.state.projects[0].status, 'stopped');
+  assert.equal(controller.state.customTemplates[0].name, 'Company starter');
+  assert.deepEqual(sent.filter(item => item.channel === 'node:scaffold-progress').map(item => item.data.phase), ['created', 'progress', 'ready']);
+  const persisted = JSON.parse(fs.readFileSync(controller.statePath, 'utf8'));
+  assert.equal(persisted.projects[0].status, 'stopped');
+  assert.equal(persisted.customTemplates.length, 1);
+});
+
+test('Node ecosystem IPC and renderer expose scaffold progress, templates, stdin, and active console synchronization', () => {
+  const controller = fs.readFileSync(path.join(__dirname, '..', 'src', 'modules', 'node-ecosystem', 'NodeEcosystemController.js'), 'utf8');
+  const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
+  const renderer = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+  for (const channel of ['node-ecosystem:send-input', 'node-ecosystem:templates', 'node-ecosystem:template-save', 'node-ecosystem:template-remove']) assert.match(controller, new RegExp(channel));
+  assert.match(preload, /sendInput: \(id, inputText\).*node-ecosystem:send-input/);
+  assert.match(preload, /onScaffoldProgress:.*node:scaffold-progress/);
+  assert.match(renderer, /Import from Custom Link \/ URL/);
+  assert.match(renderer, /api\.nodeEcosystem\.onScaffoldProgress/);
+  assert.match(renderer, /activeProjectId=id/);
+  assert.match(renderer, /sendNodeConsoleInput/);
+});
+
+
+test('unexpected scaffold failures become persistent error cards instead of leaving creation stuck', async () => {
+  const root = temporary('scaffold-exception');
+  const controller = new NodeEcosystemController({ appRoot: path.join(root, 'state') });
+  controller.projectScanner.scaffoldNewProject = async () => { throw new Error('runtime vanished'); };
+  const result = await controller.scaffoldProject({ template: 'vite-react', name: 'broken-app', nodeVersion: 'v22.1.0' }, root);
+  assert.equal(result.success, false);
+  assert.equal(result.project.status, 'error');
+  assert.match(result.project.creationError, /runtime vanished/);
+  assert.equal(JSON.parse(fs.readFileSync(controller.statePath, 'utf8')).projects[0].status, 'error');
+});
+
+test('interrupted optimistic creations recover and persist as error cards on restart', () => {
+  const root = temporary('scaffold-recovery');
+  const dataDir = path.join(root, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.writeFileSync(path.join(dataDir, 'node-projects.json'), JSON.stringify({ version: 2, customTemplates: [], projects: [{ id: 'pending', name: 'pending', path: path.join(root, 'pending'), status: 'creating' }] }));
+  const controller = new NodeEcosystemController({ appRoot: root });
+  assert.equal(controller.state.projects[0].status, 'error');
+  assert.match(controller.state.projects[0].creationError, /interrupted/);
+  assert.equal(JSON.parse(fs.readFileSync(controller.statePath, 'utf8')).projects[0].status, 'error');
+});
+
+
+test('GitHub ZIP fallback rejects traversal entries and cleans staging artifacts', async () => {
+  const root = temporary('unsafe-archive');
+  const scanner = new ProjectScanner({ runtimeManager: {} });
+  scanner._downloadArchive = async (_url, destination) => {
+    const zip = new AdmZip();
+    zip.addFile('safe.txt', Buffer.from('unsafe'));
+    zip.getEntries()[0].entryName = '../outside.txt';
+    zip.writeZip(destination);
+    return { success: true };
+  };
+  const result = await scanner._importGithubArchive('https://github.com/example/starter', path.join(root, 'starter'));
+  assert.equal(result.success, false);
+  assert.match(result.error, /unsafe path/);
+  assert.equal(fs.existsSync(path.join(root, 'outside.txt')), false);
+  assert.equal(fs.readdirSync(root).some(name => name.startsWith('.cscript-import-')), false);
+});

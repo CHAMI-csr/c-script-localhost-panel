@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { spawn } = require('child_process');
+const AdmZip = require('adm-zip');
 
 function stripAnsi(value) {
   return String(value || '')
@@ -133,6 +134,161 @@ class ProjectScanner {
       child.once('error', error => resolve({ success: false, error: error.message }));
       child.once('close', code => resolve(code === 0 ? { success: true } : { success: false, error: `Command exited with code ${code}.` }));
     });
+  }
+
+  _runExternal(executable, args, cwd, onLog) {
+    return new Promise(resolve => {
+      let settled = false;
+      const child = spawn(executable, args, { cwd, windowsHide: true, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+      const emit = (level, chunk) => stripAnsi(chunk).split(/\r?\n/).filter(Boolean).forEach(message => onLog?.({ level, message, timestamp: new Date().toISOString() }));
+      child.stdout?.on('data', chunk => emit('info', chunk));
+      child.stderr?.on('data', chunk => emit('info', chunk));
+      child.once('error', error => {
+        if (settled) return;
+        settled = true;
+        resolve({ success: false, error: error.message, code: error.code || null });
+      });
+      child.once('close', code => {
+        if (settled) return;
+        settled = true;
+        resolve(code === 0 ? { success: true } : { success: false, error: `${executable} exited with code ${code}.`, exitCode: code });
+      });
+    });
+  }
+
+  _validateRepositoryUrl(repositoryUrl) {
+    const value = String(repositoryUrl || '').trim();
+    if (!value || value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error('Enter a valid Git repository URL.');
+    if (/^git@[A-Za-z0-9.-]+:[A-Za-z0-9_.\/-]+(?:\.git)?$/i.test(value)) return value;
+    let parsed;
+    try { parsed = new URL(value); } catch (_) { throw new Error('Repository URL must use HTTPS, SSH, or the git@host:path format.'); }
+    if (!['https:', 'ssh:'].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password) {
+      throw new Error('Repository URL must use HTTPS or SSH and must not contain embedded credentials.');
+    }
+    return parsed.toString();
+  }
+
+  _githubArchiveUrl(repositoryUrl) {
+    try {
+      const parsed = new URL(repositoryUrl);
+      if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'github.com') return null;
+      const parts = parsed.pathname.replace(/^\/+|\/+$/g, '').split('/');
+      if (parts.length !== 2) return null;
+      const owner = parts[0];
+      const repository = parts[1].replace(/\.git$/i, '');
+      if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repository)) return null;
+      return `https://github.com/${owner}/${repository}/archive/HEAD.zip`;
+    } catch (_) { return null; }
+  }
+
+  _downloadArchive(url, destination, onLog, redirects = 0) {
+    if (redirects > 5) return Promise.resolve({ success: false, error: 'Repository archive redirected too many times.' });
+    let parsed;
+    try { parsed = new URL(url); } catch (_) { return Promise.resolve({ success: false, error: 'Repository archive URL is invalid.' }); }
+    if (parsed.protocol !== 'https:') return Promise.resolve({ success: false, error: 'Repository archive downloads require HTTPS.' });
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = result => { if (!settled) { settled = true; resolve(result); } };
+      const request = this.https.get(parsed.toString(), { headers: { 'User-Agent': 'C-Script-LocalHost-Panel', Accept: 'application/zip' } }, response => {
+        if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+          response.resume();
+          let redirected;
+          try { redirected = new URL(response.headers.location, url).toString(); }
+          catch (_) { return finish({ success: false, error: 'Repository archive returned an invalid redirect URL.' }); }
+          return this._downloadArchive(redirected, destination, onLog, redirects + 1).then(finish);
+        }
+        if (response.statusCode !== 200) {
+          response.resume();
+          return finish({ success: false, error: `Repository archive download returned HTTP ${response.statusCode}.` });
+        }
+        const total = Number(response.headers['content-length']) || 0;
+        const maximum = 500 * 1024 * 1024;
+        if (total > maximum) { response.resume(); return finish({ success: false, error: 'Repository archive exceeds the 500 MB safety limit.' }); }
+        let received = 0;
+        const output = fs.createWriteStream(destination, { flags: 'wx' });
+        response.on('data', chunk => {
+          received += chunk.length;
+          if (received > maximum) {
+            const error = new Error('Repository archive exceeds the 500 MB safety limit.');
+            response.destroy(error);
+            output.destroy(error);
+            return;
+          }
+          if (!total || received === chunk.length || received === total || received % (5 * 1024 * 1024) < chunk.length) {
+            onLog?.({ level: 'info', message: total ? `Downloading repository archive: ${Math.round(received / total * 100)}%` : `Downloaded ${Math.round(received / 1024 / 1024)} MB`, timestamp: new Date().toISOString() });
+          }
+        });
+        response.once('error', error => finish({ success: false, error: error.message }));
+        response.pipe(output);
+        output.once('finish', () => output.close(error => finish(error ? { success: false, error: error.message } : { success: true })));
+        output.once('error', error => finish({ success: false, error: error.message }));
+      });
+      request.setTimeout(60000, () => request.destroy(new Error('Repository archive download timed out.')));
+      request.once('error', error => finish({ success: false, error: error.message }));
+    });
+  }
+
+  async _importGithubArchive(repositoryUrl, projectPath, onLog) {
+    const archiveUrl = this._githubArchiveUrl(repositoryUrl);
+    if (!archiveUrl) return { success: false, error: 'Git is unavailable and ZIP fallback is supported for public GitHub repository links only.' };
+    const parent = path.dirname(projectPath);
+    const token = `${process.pid}-${Date.now()}`;
+    const archivePath = path.join(parent, `.cscript-import-${token}.zip`);
+    const stagePath = path.join(parent, `.cscript-import-${token}`);
+    try {
+      onLog?.({ level: 'system', message: 'Git is unavailable or clone failed. Downloading the public GitHub ZIP archive...', timestamp: new Date().toISOString() });
+      const downloaded = await this._downloadArchive(archiveUrl, archivePath, onLog);
+      if (!downloaded.success) return downloaded;
+      fs.mkdirSync(stagePath, { recursive: true });
+      const zip = new AdmZip(archivePath);
+      let expandedBytes = 0;
+      for (const entry of zip.getEntries()) {
+        const normalized = entry.entryName.replace(/\\/g, '/');
+        if (normalized.startsWith('/') || /^[A-Za-z]:\//.test(normalized) || normalized.split('/').includes('..')) throw new Error('Repository archive contains an unsafe path.');
+        expandedBytes += Number(entry.header?.size) || 0;
+        if (expandedBytes > 1024 * 1024 * 1024) throw new Error('Repository archive exceeds the 1 GB extracted-size safety limit.');
+      }
+      zip.extractAllTo(stagePath, true);
+      const entries = fs.readdirSync(stagePath, { withFileTypes: true });
+      const source = entries.length === 1 && entries[0].isDirectory() ? path.join(stagePath, entries[0].name) : stagePath;
+      if (fs.existsSync(projectPath)) fs.rmSync(projectPath, { recursive: true, force: true });
+      fs.renameSync(source, projectPath);
+      onLog?.({ level: 'system', message: 'Repository archive extracted successfully.', timestamp: new Date().toISOString() });
+      return { success: true, method: 'zip' };
+    } catch (error) {
+      return { success: false, error: `Could not import repository archive: ${error.message}` };
+    } finally {
+      try { fs.rmSync(archivePath, { force: true }); } catch (_) {}
+      try { fs.rmSync(stagePath, { recursive: true, force: true }); } catch (_) {}
+    }
+  }
+
+  async importFromRepository(repositoryUrl, name, targetDir, onLog) {
+    let url;
+    try { url = this._validateRepositoryUrl(repositoryUrl); }
+    catch (error) { return { success: false, error: error.message };
+    }
+    const safeName = String(name || '').trim();
+    if (!/^[a-z0-9][a-z0-9._-]*$/i.test(safeName)) return { success: false, error: 'Project name may contain only letters, numbers, dots, underscores, and hyphens.' };
+    const parent = path.resolve(targetDir);
+    const projectPath = path.join(parent, safeName);
+    fs.mkdirSync(parent, { recursive: true });
+    if (fs.existsSync(projectPath) && fs.readdirSync(projectPath).length) return { success: false, error: 'Target project folder is not empty.' };
+    try { fs.rmSync(projectPath, { recursive: true, force: true }); } catch (_) {}
+    onLog?.({ level: 'system', message: `Importing repository into ${projectPath}`, timestamp: new Date().toISOString() });
+    // Argument arrays preserve Windows paths containing spaces without unsafe shell interpolation.
+    let imported = await this._runExternal('git', ['clone', '--progress', '--depth', '1', '--', url, projectPath], parent, onLog);
+    if (!imported.success) {
+      try { fs.rmSync(projectPath, { recursive: true, force: true }); } catch (_) {}
+      imported = await this._importGithubArchive(url, projectPath, onLog);
+    } else imported.method = 'git';
+    if (!imported.success) return imported;
+    try {
+      const project = this.scanProject(projectPath);
+      return { success: true, projectPath, project, method: imported.method };
+    } catch (error) {
+      return { success: false, error: `Repository imported, but no valid Node.js project was detected: ${error.message}`, projectPath };
+    }
   }
 
   async scaffoldNewProject(template, name, targetDir, nodeVersion, onLog) {

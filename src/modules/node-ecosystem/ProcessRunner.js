@@ -79,7 +79,7 @@ class ProcessRunner {
         env,
         windowsHide: true,
         detached: true,
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: ['pipe', 'pipe', 'pipe'],
         shell: false
       });
       state.child = child;
@@ -162,6 +162,28 @@ class ProcessRunner {
       state.onStatusChange?.({ projectId: String(projectId), status: 'stopped' });
     }
     return result;
+  }
+
+  sendInput(projectId, inputText) {
+    const id = String(projectId || '');
+    const state = this.processes.get(id);
+    const child = state?.child;
+    if (!child || child.exitCode !== null || !child.stdin || child.stdin.destroyed || !child.stdin.writable) {
+      return Promise.resolve({ success: false, error: 'The application is not running or no longer accepts terminal input.' });
+    }
+    const input = String(inputText ?? '');
+    if (input.length > 16384) return Promise.resolve({ success: false, error: 'Terminal input is limited to 16 KB.' });
+    return new Promise(resolve => {
+      try {
+        child.stdin.write(`${input}\n`, 'utf8', error => {
+          if (error) return resolve({ success: false, error: `Could not write to process stdin: ${error.message}` });
+          this._appendLog(id, 'input', `> ${input}`, state.onLog);
+          resolve({ success: true });
+        });
+      } catch (error) {
+        resolve({ success: false, error: `Could not write to process stdin: ${error.message}` });
+      }
+    });
   }
 
   getLogs(projectId) { return [...(this.logsBuffer.get(String(projectId)) || [])]; }

@@ -54,6 +54,7 @@ const NginxInstaller = require('./src/nginxInstaller');
 const MysqlInstaller = require('./src/mysqlInstaller');
 const NgrokInstaller = require('./src/ngrokInstaller');
 const LaravelManager = require('./src/laravelManager');
+const SiteCliManager = require('./src/siteCliManager');
 const LocalProxyBypass = require('./src/localProxyBypass');
 const SecureSecretStore = require('./src/secureSecretStore');
 const SmartRepairManager = require('./src/smartRepairManager');
@@ -156,6 +157,7 @@ let closeInstallPromptOpen = false;
 let rendererCloseSavePending = false;
 let rendererCloseApproved = false;
 let laravelManager = null;
+let siteCliManager = null;
 let viteProxyTimer = null;
 let viteProxySyncInFlight = false;
 const localProxyBypass = new LocalProxyBypass();
@@ -173,6 +175,7 @@ async function stopAppRuntime() {
     await attempt('Public tunnels', () => tunnelManager?.stopAll());
     await attempt('Node applications, tunnels, and SMTP', () => nodeEcosystemController?.cleanupAllProcesses());
     await attempt('Artisan processes', () => laravelManager?.stopAll());
+    await attempt('Site CLI processes', () => siteCliManager?.stopAll());
     await attempt('Framework installations', () => frameworkManager?.stopAll());
     await attempt('phpMyAdmin domain route', () => removePhpMyAdminDomainRoute());
     await attempt('phpMyAdmin local server', () => phpMyAdminManager?.stopAll());
@@ -466,6 +469,8 @@ app.whenReady().then(async () => {
   });
   laravelManager = new LaravelManager();
   laravelManager.on('output', data => mainWindow?.webContents.send('laravel:output', data));
+  siteCliManager = new SiteCliManager();
+  siteCliManager.on('output', data => mainWindow?.webContents.send('site-cli:output', data));
 
   let cfg = {};
   try {
@@ -2279,6 +2284,35 @@ ipcMain.handle('laravel:run', async (_event, { siteId, action } = {}) => {
 
 ipcMain.handle('laravel:stop', (_event, jobId) => {
   return laravelManager ? laravelManager.stop(jobId) : { success: false, error: 'Laravel tools are not ready.' };
+});
+
+// ─── IPC: Guarded PHP CLI scripts for registered sites ───────────────────────
+ipcMain.handle('site-cli:list', (_event, siteId) => {
+  if (!siteManager || !siteCliManager) return { success: false, error: 'Site CLI tools are not ready.', scripts: [] };
+  const site = siteManager.getSite(siteId);
+  return site ? siteCliManager.list(site) : { success: false, error: 'Site not found.', scripts: [] };
+});
+
+ipcMain.handle('site-cli:create', (_event, { siteId, relativePath } = {}) => {
+  if (!siteManager || !siteCliManager) return { success: false, error: 'Site CLI tools are not ready.' };
+  const site = siteManager.getSite(siteId);
+  if (!site) return { success: false, error: 'Site not found.' };
+  const result = siteCliManager.create(site, relativePath);
+  if (logManager) logManager.log('PHP CLI', result.success ? `Created ${result.script} for ${site.name}` : `Create failed for ${site.name}: ${result.error}`, result.success ? 'info' : 'error');
+  return result;
+});
+
+ipcMain.handle('site-cli:run', async (_event, { siteId, relativePath } = {}) => {
+  if (!siteManager || !siteCliManager) return { success: false, error: 'Site CLI tools are not ready.' };
+  const site = siteManager.getSite(siteId);
+  if (!site) return { success: false, error: 'Site not found.' };
+  const result = await siteCliManager.run(site, relativePath, phpManager);
+  if (logManager) logManager.log('PHP CLI', `${relativePath} for ${site.name}${result.success ? ' started' : ` failed: ${result.error}`}`, result.success ? 'info' : 'error');
+  return result;
+});
+
+ipcMain.handle('site-cli:stop', (_event, jobId) => {
+  return siteCliManager ? siteCliManager.stop(jobId) : { success: false, error: 'Site CLI tools are not ready.' };
 });
 
 // ─── IPC: Mail Catcher ────────────────────────────────────────────────────────

@@ -556,7 +556,7 @@ webview{flex:1;width:100%;border:none}
 .dash-services-title{font-size:15px;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:10px}
 .dash-services-title-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(63,207,142,0.15);color:var(--green)}
 .dash-services-header-actions{display:flex;align-items:center;gap:8px}
-.dash-services-list{display:flex;flex-direction:column}
+.dash-services-list{display:flex;flex-direction:column;max-height:min(390px,42vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .dash-service-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .12s}
 .dash-service-row:last-child{border-bottom:none}
 .dash-service-row:hover{background:rgba(255,255,255,0.02)}
@@ -587,10 +587,10 @@ webview{flex:1;width:100%;border:none}
 
 /* Quick Grid */
 .dash-grid-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width: 960px){.dash-grid-2col{grid-template-columns:1fr}}
+@media (max-width: 960px){.dash-grid-2col{grid-template-columns:1fr}.dash-services-list{max-height:300px}.dash-services-header{align-items:flex-start;gap:10px;flex-wrap:wrap}.dash-services-header-actions{width:100%;overflow-x:auto;padding-bottom:2px}.dash-service-row{align-items:flex-start;gap:10px;flex-wrap:wrap}.dash-service-right{width:100%;overflow-x:auto;padding-left:25px;padding-bottom:2px}}
 .dash-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .dash-card-title{font-size:13px;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:8px}
-.dash-action-list{display:flex;flex-direction:column;gap:8px}
+.dash-action-list{display:flex;flex-direction:column;gap:8px}#dash-sites-quick-list{max-height:310px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-height:54px}
 .dash-action-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-sm);transition:.15s;cursor:pointer}
 .dash-action-row:hover{background:var(--bg3);border-color:var(--accent)}
 
@@ -998,7 +998,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.25</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.26</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -2205,7 +2205,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.25</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.26</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2368,7 +2368,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.25</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.26</div>
         </div>
       </div>
     </div>
@@ -3095,6 +3095,29 @@ DESCRIBE tablename;"></textarea>
       <div id="artisan-status" style="font-size:11px;color:var(--text3);margin-top:8px" aria-live="polite"></div>
     </div>
     <div class="modal-footer"><button class="btn" onclick="closeModal('modal-laravel-tools')">Close</button></div>
+  </div>
+</div>
+
+<!-- Site PHP CLI Scripts Modal -->
+<div class="modal-overlay" id="modal-site-cli" onclick="if(event.target===this)closeModal('modal-site-cli')">
+  <div class="modal" style="width:760px;max-width:94vw;max-height:90vh">
+    <div class="modal-header"><span>PHP CLI Scripts <span id="site-cli-site-name" style="color:var(--text3);font-size:11px"></span></span><button class="btn-icon" onclick="closeModal('modal-site-cli')">✕</button></div>
+    <div class="modal-body" style="overflow:auto">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Run seed, setup, migration, import, and other PHP scripts through the configured PHP CLI. Scripts are never opened through the web server.</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <select class="input select" id="site-cli-script" style="flex:1;min-width:250px"></select>
+        <button class="btn btn-sm btn-success" id="site-cli-run" onclick="runSiteCliScript()">Run selected script</button>
+        <button class="btn btn-sm btn-danger" id="site-cli-stop" style="display:none" onclick="stopSiteCliScript()">Stop</button>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:12px;background:var(--bg1)">
+        <div style="font-size:11px;font-weight:700;margin-bottom:7px">Create a new CLI seed/setup script</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="site-cli-new-path" style="flex:1;min-width:240px" value="scripts/seed.php" placeholder="scripts/seed.php"><button class="btn btn-sm" onclick="createSiteCliScript()">Create script</button></div>
+        <div style="font-size:10px;color:var(--text3);margin-top:6px">A safe CLI-only starter file is created inside this site. Existing files are never overwritten.</div>
+      </div>
+      <pre class="artisan-output" id="site-cli-output" aria-live="polite">Choose a PHP CLI script to run.</pre>
+      <div id="site-cli-status" style="font-size:11px;color:var(--text3);margin-top:8px" aria-live="polite"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('modal-site-cli')">Close</button></div>
   </div>
 </div>
 
@@ -3830,19 +3853,23 @@ async function refreshDashboardServiceHealth() {
 }
 
 async function loadDashboardServices(notify = false) {
-  try {
-    const [list, databaseInfo] = await Promise.all([
-      api.services.list(),
-      getDashboardDatabaseInfo(true)
-    ]);
-    currentDashboardServices = Array.isArray(list) ? list : [];
+  const [servicesResult, databaseResult, sitesResult] = await Promise.allSettled([
+    api.services.list(),
+    getDashboardDatabaseInfo(true),
+    renderDashboardSites()
+  ]);
+  if(servicesResult.status==='fulfilled'){
+    currentDashboardServices = Array.isArray(servicesResult.value) ? servicesResult.value : [];
     renderDashboardServices(currentDashboardServices);
-    updateDashboardStats(currentDashboardServices, databaseInfo);
-    await renderDashboardSites();
-    if (notify) toast('Services refreshed', 'info');
-  } catch (err) {
-    console.error('Error loading services:', err);
-    if (notify) toast('Failed to load services: ' + err.message, 'error');
+    updateDashboardStats(currentDashboardServices, databaseResult.status==='fulfilled' ? databaseResult.value : null);
+  }else{
+    console.error('Error loading services:', servicesResult.reason);
+    renderDashboardServices([]);
+  }
+  if(sitesResult.status==='rejected') console.error('Error loading configured sites:', sitesResult.reason);
+  if(notify){
+    const failures=[servicesResult,databaseResult,sitesResult].filter(result=>result.status==='rejected').length;
+    toast(failures ? `Dashboard refreshed with ${failures} unavailable check${failures===1?'':'s'}` : 'Services and sites refreshed', failures?'warn':'info');
   }
 }
 
@@ -4378,21 +4405,22 @@ async function renderDashboardSites() {
       return;
     }
 
-    container.innerHTML = sites.slice(0, 5).map(site => {
+    container.innerHTML = sites.map(site => {
       const isRunning = site.status === 'running';
+      const siteUrl = site.domain ? `http://${site.domain}` : `http://localhost:${site.port}`;
       return `
         <div class="dash-action-row" style="cursor:default">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
             <div class="status-dot ${isRunning ? 'green' : ''}"></div>
             <div style="min-width:0">
               <div style="font-weight:600;font-size:12px;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(site.name)}</div>
-              <div style="font-size:10px;color:var(--text3);font-family:var(--font-mono)">${isRunning ? `http://localhost:${site.port}` : `Port: ${site.port || 'Auto'}`}</div>
+              <div style="font-size:10px;color:var(--text3);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px">${isRunning ? escHtml(siteUrl) : `${site.domain ? escHtml(site.domain)+' · ' : ''}Port: ${site.port || 'Auto'}`}</div>
             </div>
           </div>
           <div style="display:flex;gap:6px">
             ${isRunning ? `
               <button class="btn btn-sm btn-danger" onclick="stopSite('${escHtml(site.id)}')">Stop</button>
-              <button class="btn btn-sm btn-primary" onclick="openRealBrowser('http://localhost:${site.port}')">Open</button>
+              <button class="btn btn-sm btn-primary" onclick="openRealBrowser('${escAttr(siteUrl)}')">Open</button>
             ` : `
               <button class="btn btn-sm btn-success" onclick="startSite('${escHtml(site.id)}')">Start</button>
             `}
@@ -8100,6 +8128,7 @@ async function loadSites(){
         <button class="btn btn-sm" onclick="openFolderById('${s.id}')"><svg class="tab-icon-svg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>Folder</button>
         <button class="btn btn-sm" onclick="editSiteEntryFile('${s.id}')"><svg class="tab-icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Settings</button>
         ${s.isLaravel ? `<button class="btn btn-sm" onclick="openLaravelTools('${s.id}')" title="Run common Artisan tasks"><svg class="tab-icon-svg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>Artisan</button>` : ''}
+        <button class="btn btn-sm" onclick="openSiteCliTools('${s.id}')" title="Run seed and setup scripts using PHP CLI"><svg class="tab-icon-svg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>CLI Scripts</button>
         <button class="btn btn-sm" onclick="checkSiteFolder('${s.id}')"><svg class="tab-icon-svg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>Check PHP</button>
         <button class="btn btn-sm btn-danger" onclick="removeSite('${s.id}')" title="Remove Site"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
       </div>
@@ -8190,6 +8219,79 @@ api.on('laravel:output', data => {
       _artisanWorkerJobId = null;
       document.getElementById('artisan-stop-worker').style.display = 'none';
     }
+  }
+});
+
+let _siteCliSiteId = null;
+let _siteCliJobId = null;
+
+async function loadSiteCliScripts(selectScript = ''){
+  const select = document.getElementById('site-cli-script');
+  select.innerHTML = '<option value="">Scanning site scripts…</option>';
+  const result = await api.siteCli.list(_siteCliSiteId);
+  if(!result?.success){ select.innerHTML = '<option value="">Could not scan scripts</option>'; document.getElementById('site-cli-status').textContent = result?.error || 'Could not scan site scripts.'; return; }
+  const scripts = result.scripts || [];
+  select.innerHTML = scripts.length ? scripts.map(script=>`<option value="${escAttr(script)}">${escHtml(script)}</option>`).join('') : '<option value="">No seed/setup CLI scripts detected</option>';
+  if(selectScript && scripts.includes(selectScript)) select.value = selectScript;
+  document.getElementById('site-cli-run').disabled = !scripts.length;
+  document.getElementById('site-cli-status').textContent = scripts.length ? `${scripts.length} CLI script${scripts.length===1?'':'s'} found.` : 'Create a script below, or add a seed/setup PHP file to this site.';
+}
+
+async function openSiteCliTools(siteId){
+  const site = _sitesMap[siteId];
+  if(!site) return;
+  _siteCliSiteId = siteId;
+  _siteCliJobId = null;
+  document.getElementById('site-cli-site-name').textContent = `— ${site.name}`;
+  document.getElementById('site-cli-output').textContent = 'Choose a PHP CLI script to run.';
+  document.getElementById('site-cli-stop').style.display = 'none';
+  document.getElementById('site-cli-new-path').value = 'scripts/seed.php';
+  openModal('modal-site-cli');
+  await loadSiteCliScripts();
+}
+
+async function createSiteCliScript(){
+  if(!_siteCliSiteId) return;
+  const input = document.getElementById('site-cli-new-path');
+  const relativePath = input.value.trim();
+  if(!relativePath) return toast('Enter a relative .php script path','warn');
+  const result = await api.siteCli.create(_siteCliSiteId, relativePath);
+  if(!result?.success) return toast(result?.error || 'Could not create CLI script','error');
+  toast(`Created ${result.script}`,'success');
+  await loadSiteCliScripts(result.script);
+}
+
+async function runSiteCliScript(){
+  if(!_siteCliSiteId) return;
+  const script = document.getElementById('site-cli-script').value;
+  if(!script) return toast('Choose or create a CLI script first','warn');
+  const output = document.getElementById('site-cli-output');
+  output.textContent = `$ php ${script}\n`;
+  document.getElementById('site-cli-status').textContent = 'Starting PHP CLI process…';
+  document.getElementById('site-cli-run').disabled = true;
+  const result = await api.siteCli.run(_siteCliSiteId, script);
+  if(!result?.success){ document.getElementById('site-cli-status').textContent = result?.error || 'Could not start CLI script.'; document.getElementById('site-cli-run').disabled = false; return; }
+  _siteCliJobId = result.jobId;
+  document.getElementById('site-cli-stop').style.display = '';
+  document.getElementById('site-cli-status').textContent = 'CLI script is running. Output streams below.';
+}
+
+async function stopSiteCliScript(){
+  if(!_siteCliJobId) return;
+  const result = await api.siteCli.stop(_siteCliJobId);
+  if(result?.success) document.getElementById('site-cli-status').textContent = 'Stopping CLI script…';
+}
+
+api.on('site-cli:output', data=>{
+  if(!data || data.siteId !== _siteCliSiteId) return;
+  const output = document.getElementById('site-cli-output');
+  output.textContent += data.output || '';
+  output.scrollTop = output.scrollHeight;
+  if(data.done){
+    document.getElementById('site-cli-status').textContent = data.code === 0 ? 'CLI script completed successfully.' : `CLI script exited with code ${data.code}.`;
+    document.getElementById('site-cli-stop').style.display = 'none';
+    document.getElementById('site-cli-run').disabled = false;
+    _siteCliJobId = null;
   }
 });
 
@@ -9637,6 +9739,32 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.26': [
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-5-6-5"></path><path d="M12 19h8"></path></svg>',
+      title: 'PHP CLI Seed & Setup Scripts',
+      desc: 'Discover and run seed, setup, migration, import, and other PHP scripts through each site’s configured PHP CLI with live output and stop controls.'
+    },
+    {
+      iconColor: '#22c55e',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>',
+      title: 'Create Safe CLI Scripts',
+      desc: 'Create protected CLI-only PHP starter scripts from the Sites panel without overwriting existing files or exposing them through web execution.'
+    },
+    {
+      iconColor: '#a78bfa',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>',
+      title: 'Responsive Active Services',
+      desc: 'Active Services now scrolls cleanly on laptops and smaller displays, with responsive service actions that remain accessible.'
+    },
+    {
+      iconColor: '#f59e0b',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="m9 12 2 2 4-4"></path></svg>',
+      title: 'Reliable Configured Sites Status',
+      desc: 'Configured Sites Quick Status loads independently from service checks, shows every configured site, and uses the correct domain or local URL.'
+    }
+  ],
   '1.2.25': [
     {
       iconColor: '#38bdf8',
@@ -10250,7 +10378,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.25';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.26';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10278,7 +10406,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.25';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.26';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');

@@ -209,6 +209,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     stop: (jobId) => ipcRenderer.invoke('laravel:stop', jobId)
   },
 
+  // ── PHP CLI scripts for registered sites ─────────────────────────────────
+  siteCli: {
+    list: (siteId) => ipcRenderer.invoke('site-cli:list', siteId),
+    create: (siteId, relativePath) => ipcRenderer.invoke('site-cli:create', { siteId, relativePath }),
+    run: (siteId, relativePath) => ipcRenderer.invoke('site-cli:run', { siteId, relativePath }),
+    stop: (jobId) => ipcRenderer.invoke('site-cli:stop', jobId)
+  },
+
   // ── Mail Catcher (SMTP) ────────────────────────────────────────────────────
   mail: {
     status: () => ipcRenderer.invoke('mail:status'),
@@ -366,7 +374,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // ── Events (IPC → Renderer) ────────────────────────────────────────────────
   on: (channel, callback) => {
-    const validChannels = ['php:log', 'php:install-progress', 'site:stopped', 'webview:navigate', 'mail:new', 'log:entry', 'laravel:output', 'frameworks:progress', 'phpmyadmin:progress'];
+    const validChannels = ['php:log', 'php:install-progress', 'site:stopped', 'webview:navigate', 'mail:new', 'log:entry', 'laravel:output', 'site-cli:output', 'frameworks:progress', 'phpmyadmin:progress'];
     if (validChannels.includes(channel)) {
       const listener = (event, ...args) => callback(...args);
       ipcRenderer.on(channel, listener);
@@ -375,7 +383,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
 
   removeAllListeners: (channel) => {
-    const validChannels = ['php:log', 'php:install-progress', 'site:stopped', 'webview:navigate', 'mail:new', 'log:entry', 'laravel:output', 'frameworks:progress', 'phpmyadmin:progress'];
+    const validChannels = ['php:log', 'php:install-progress', 'site:stopped', 'webview:navigate', 'mail:new', 'log:entry', 'laravel:output', 'site-cli:output', 'frameworks:progress', 'phpmyadmin:progress'];
     if (validChannels.includes(channel)) {
       ipcRenderer.removeAllListeners(channel);
     }

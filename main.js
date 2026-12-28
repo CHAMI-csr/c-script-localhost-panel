@@ -318,8 +318,8 @@ function createWindow() {
     title: 'C-Script LocalHost Panel',
     width: 1400,
     height: 900,
-    minWidth: 1000,
-    minHeight: 650,
+    minWidth: 820,
+    minHeight: 560,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

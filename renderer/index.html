@@ -556,7 +556,7 @@ webview{flex:1;width:100%;border:none}
 .dash-services-title{font-size:15px;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:10px}
 .dash-services-title-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(63,207,142,0.15);color:var(--green)}
 .dash-services-header-actions{display:flex;align-items:center;gap:8px}
-.dash-services-list{display:flex;flex-direction:column;max-height:min(390px,42vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.dash-services-list{display:flex;flex-direction:column;max-height:min(390px,42vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:var(--border2) var(--bg1)}.dash-services-list::-webkit-scrollbar-track{background:var(--bg1)}.dash-services-list::-webkit-scrollbar-thumb{background:var(--border2)}
 .dash-service-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .12s}
 .dash-service-row:last-child{border-bottom:none}
 .dash-service-row:hover{background:rgba(255,255,255,0.02)}
@@ -978,6 +978,34 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
 .node-tabs{border-bottom:1px solid var(--border);margin:18px 0 12px}.node-tab{padding:9px 12px;border:0;border-bottom:2px solid transparent;color:var(--text3);background:transparent;cursor:pointer;font-size:11px}.node-tab.active{color:#22c55e;border-color:#22c55e}.node-pane{display:none}.node-pane.active{display:block}.node-empty{padding:45px;text-align:center;color:var(--text3);border:1px dashed var(--border2);border-radius:10px}.node-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.node-field label{display:block;font-size:10px;color:var(--text3);margin-bottom:5px}.node-field input,.node-field select,.node-field textarea{width:100%;background:var(--bg0);border:1px solid var(--border2);border-radius:6px;padding:8px;color:var(--text1);font:11px var(--font-mono)}
 .node-console{position:fixed;left:200px;right:0;bottom:0;height:320px;background:#090b0f;border-top:1px solid #26313a;z-index:250;display:none;flex-direction:column;box-shadow:0 -12px 35px rgba(0,0,0,.45)}.node-console.open{display:flex}.node-console-head{height:38px;padding:6px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #1e2933}.node-console-head input{flex:1;background:#11161d;border:1px solid #26313a;color:#d4d4d4;padding:5px 8px;border-radius:5px}.node-console-body{flex:1;overflow:auto;padding:9px 12px;font:10.5px/1.55 var(--font-mono);white-space:pre-wrap}.node-console-input{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #1e2933;background:#0d1117}.node-console-prompt{font:700 12px var(--font-mono);color:#22c55e}.node-console-input input{flex:1;background:transparent;border:0;outline:0;color:#d4d4d4;font:11px var(--font-mono)}.node-log-input{color:#c084fc}.node-log-error{color:#ff6b7d}.node-log-warn{color:#fbbf24}.node-log-system{color:#60a5fa}.node-log-info{color:#a7f3d0}.node-card.creating{border-color:rgba(56,189,248,.6);position:relative;overflow:hidden}.node-card.creating:before{content:'';position:absolute;left:0;top:0;height:2px;width:35%;background:#38bdf8;animation:node-creating 1.3s ease-in-out infinite}@keyframes node-creating{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}.node-create-log{height:54px;overflow:hidden;background:#080b10;border:1px solid #1e2933;border-radius:6px;padding:6px;margin:8px 0;font:8.5px/1.45 var(--font-mono);color:#93c5fd;white-space:pre-wrap}.node-card.error{border-color:rgba(244,63,94,.55)}.node-custom-fields{display:none;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--bg1);margin-bottom:12px}.node-custom-fields.visible{display:block}.node-modal-wide{width:min(760px,calc(100vw - 30px));max-height:80vh}.node-runtime-list,.node-mail-list{max-height:350px;overflow:auto}.node-runtime-row,.node-mail-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)}.node-runtime-row>span,.node-mail-row>span{flex:1}.node-component-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;margin-top:10px}.node-component{border:1px solid var(--border);background:var(--bg0);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}.node-component.installed{border-color:rgba(34,197,94,.4)}.node-component-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700}.node-component-status{font-size:8px;padding:2px 6px;border-radius:9px;background:var(--bg3);color:var(--text3)}.node-component.installed .node-component-status{color:var(--green);background:rgba(34,197,94,.12)}.node-component-desc{font-size:9.5px;color:var(--text3);line-height:1.4}.node-component-packages{font:9px/1.4 var(--font-mono);color:var(--text2);overflow-wrap:anywhere}.node-dependency-list{max-height:230px;overflow:auto;margin-top:10px;border:1px solid var(--border);border-radius:7px}.node-dependency-row{display:grid;grid-template-columns:minmax(120px,1fr) 90px 80px auto;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--border);font-size:10px}.node-dependency-row:last-child{border-bottom:0}.node-dependency-row code{color:var(--accent);overflow:hidden;text-overflow:ellipsis}.node-env-table{width:100%;border-collapse:collapse}.node-env-table td{padding:4px}.node-env-table input{width:100%;background:var(--bg0);border:1px solid var(--border);color:var(--text1);padding:7px;border-radius:5px;font:11px var(--font-mono)}
 .app.sidebar-collapsed .node-console{left:56px}@media(max-width:800px){.node-console{left:56px}.node-toolbar{align-items:flex-start;flex-direction:column}.node-grid{grid-template-columns:1fr}}
+
+/* Compact-window responsiveness */
+.modal{max-width:calc(100vw - 24px);max-height:calc(100vh - 20px)}
+.modal>.modal-body{min-height:0;overflow-y:auto}
+@media(max-width:1100px){
+  .dash-view{padding:14px;gap:14px}.dash-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-stat-card{padding:12px 13px}
+  .php-dashboard,.settings-body,.sites-grid,.ports-table-wrap{padding:12px}.db-tree-panel{width:205px}.mail-sidebar{width:270px}
+  .panel-header{padding:0 14px}.panel-actions{max-width:68%}.db-command-bar,.sql-toolbar,.logs-toolbar{overflow-x:auto;flex-wrap:nowrap}.sql-toolbar>*{flex-shrink:0}
+  .node-shell{padding:12px}.node-tabs{overflow-x:auto;white-space:nowrap}.node-tab{flex-shrink:0}
+}
+@media(max-width:900px){
+  .sidebar{width:56px}.sidebar-header{justify-content:center;padding-left:8px;padding-right:8px}.sidebar-header>span,.sidebar .nav-label,.sidebar .status-pill>span,.sidebar #mail-unread-badge{display:none!important}.sidebar .nav-item{justify-content:center;padding-left:10px;padding-right:10px;gap:0}.sidebar .nav-item .nav-icon{width:22px;height:22px}.sidebar-footer{align-items:center;padding-left:6px;padding-right:6px}.sidebar .status-pill{justify-content:center;padding:5px}.sidebar-collapse-btn{display:none}
+  .node-console{left:56px}.titlebar-logo>span:not(.titlebar-badge),.titlebar-whatsnew-btn{display:none}.titlebar-center{margin-left:4px;margin-right:auto}.titlebar-cmd-btn span{display:none}
+  .db-tree-panel{width:185px;min-width:150px}.dash-service-name{flex-wrap:wrap}.dash-badge-pid{display:none}.mail-sidebar{width:235px}
+  .db-session-layout{min-height:0}.db-session-sidebar{width:205px}.db-session-content{padding:18px}.form-row,.settings-row{grid-template-columns:1fr}
+  .panel-actions{max-width:62%}.ports-table{min-width:720px}.node-dependency-row{grid-template-columns:minmax(110px,1fr) 80px auto}.node-dependency-row>span:nth-child(3){display:none}
+}
+@media(max-width:700px){
+  .dash-stats-grid{grid-template-columns:1fr}.dash-service-row{padding:11px 12px}.dash-service-right{padding-left:0}.dash-card{padding:14px}.dash-action-row{padding:9px 10px}
+  .db-tree-panel{width:160px;min-width:135px}.db-tree-filter{min-width:0}.mail-sidebar{width:190px}.mail-view-header,.mail-view-body{padding:12px}
+  .panel-title{font-size:12px}.panel-actions{max-width:58%}.node-console-head{overflow-x:auto}.node-console-head>*{flex-shrink:0}.node-console-head input{min-width:150px}
+  .node-grid{grid-template-columns:minmax(0,1fr)}.node-component-grid{grid-template-columns:1fr}.node-empty{padding:24px 12px}.modal-footer{flex-wrap:wrap}
+}
+@media(max-height:820px){
+  .dash-view{padding-top:12px;gap:12px}.dash-services-list{max-height:220px;overflow-y:scroll}.dash-service-row{padding-top:10px;padding-bottom:10px}.dash-stat-card{padding-top:10px;padding-bottom:10px}
+  .modal{max-height:calc(100vh - 12px)}.sql-completions{max-height:180px}.node-console{height:min(280px,46vh)}
+}
+@media(max-height:620px){.dash-services-list{max-height:165px}.panel-header{min-height:46px;height:46px}.sql-hint{display:none}}
 </style>
 </head>
 <body>
@@ -998,7 +1026,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.26</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.27</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -2205,7 +2233,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.26</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.27</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2368,7 +2396,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.26</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.27</div>
         </div>
       </div>
     </div>
@@ -5340,7 +5368,11 @@ function initSqlEditor() {
     if (suppressSqlCompletionOnce) { suppressSqlCompletionOnce = false; return; }
     updateSqlCompletions(false);
   });
-  editor.addEventListener('scroll', syncSqlHighlightScroll);
+  editor.addEventListener('scroll', () => {
+    syncSqlHighlightScroll();
+    const popup = document.getElementById('sql-completions');
+    if (popup?.classList.contains('open')) positionSqlCompletions(editor, popup);
+  });
   editor.addEventListener('click', () => updateSqlCompletions(false));
   editor.addEventListener('keyup', event => {
     if (['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(event.key)) updateSqlCompletions(false);
@@ -5573,13 +5605,30 @@ function positionSqlCompletions(editor, popup) {
   const stageRect = stage.getBoundingClientRect();
   const markerRect = marker.getBoundingClientRect();
   let left = markerRect.left - stageRect.left - editor.scrollLeft;
-  let top = markerRect.top - stageRect.top - editor.scrollTop + lineHeight;
+  const caretTop = Math.max(0, markerRect.top - stageRect.top - editor.scrollTop);
+  const caretBottom = Math.min(stage.clientHeight, caretTop + lineHeight);
   mirror.remove();
-  const popupWidth = Math.min(340, stage.clientWidth - 16);
-  left = Math.max(8, Math.min(left, stage.clientWidth - popupWidth - 8));
-  if (top + 260 > stage.clientHeight) top = Math.max(8, top - 260 - lineHeight);
+  const edge = 8;
+  const popupWidth = Math.max(180, Math.min(340, stage.clientWidth - edge * 2));
+  left = Math.max(edge, Math.min(left, stage.clientWidth - popupWidth - edge));
+
+  // Never cover the active typing line. Use whichever side of the caret has
+  // more room and shrink the list on short laptop windows instead of placing
+  // a full-height popup over the editor text.
+  const belowSpace = Math.max(0, stage.clientHeight - caretBottom - edge);
+  const aboveSpace = Math.max(0, caretTop - edge);
+  const placeBelow = belowSpace >= 96 || belowSpace >= aboveSpace;
+  const available = placeBelow ? belowSpace : aboveSpace;
+  if (available < 24) {
+    popup.classList.remove('open');
+    return;
+  }
+  const popupHeight = Math.min(260, available);
+  const top = placeBelow ? caretBottom : Math.max(edge, caretTop - popupHeight);
   popup.style.left = `${left}px`;
-  popup.style.top = `${Math.max(8, top)}px`;
+  popup.style.top = `${top}px`;
+  popup.style.maxHeight = `${popupHeight}px`;
+  popup.dataset.placement = placeBelow ? 'below' : 'above';
 }
 
 async function updateSqlCompletions(force = false) {
@@ -9739,6 +9788,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.27': [
+    {
+      iconColor: '#a78bfa',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>',
+      title: 'Responsive Compact Layouts',
+      desc: 'Dashboard, navigation, database tools, tables, forms, modals, mail, logs, settings, ports, and Node tools now adapt more cleanly to compact laptop windows.'
+    },
+    {
+      iconColor: '#38bdf8',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l6-5-6-5"></path><path d="M12 19h8"></path></svg>',
+      title: 'Clear Active Services Scrolling',
+      desc: 'Active Services has a visible, high-contrast scrollbar and a height-aware list so service controls remain reachable on short displays.'
+    },
+    {
+      iconColor: '#22c55e',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h5"></path></svg>',
+      title: 'Caret-Safe SQL Suggestions',
+      desc: 'SQL autocomplete now measures the available editor space, opens above or below the active line, and resizes instead of covering where you are typing.'
+    }
+  ],
   '1.2.26': [
     {
       iconColor: '#38bdf8',
@@ -10378,7 +10447,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.26';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.27';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10406,7 +10475,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.26';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.27';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');

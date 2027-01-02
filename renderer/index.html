@@ -979,6 +979,20 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
 .node-console{position:fixed;left:200px;right:0;bottom:0;height:320px;background:#090b0f;border-top:1px solid #26313a;z-index:250;display:none;flex-direction:column;box-shadow:0 -12px 35px rgba(0,0,0,.45)}.node-console.open{display:flex}.node-console-head{height:38px;padding:6px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #1e2933}.node-console-head input{flex:1;background:#11161d;border:1px solid #26313a;color:#d4d4d4;padding:5px 8px;border-radius:5px}.node-console-body{flex:1;overflow:auto;padding:9px 12px;font:10.5px/1.55 var(--font-mono);white-space:pre-wrap}.node-console-input{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #1e2933;background:#0d1117}.node-console-prompt{font:700 12px var(--font-mono);color:#22c55e}.node-console-input input{flex:1;background:transparent;border:0;outline:0;color:#d4d4d4;font:11px var(--font-mono)}.node-log-input{color:#c084fc}.node-log-error{color:#ff6b7d}.node-log-warn{color:#fbbf24}.node-log-system{color:#60a5fa}.node-log-info{color:#a7f3d0}.node-card.creating{border-color:rgba(56,189,248,.6);position:relative;overflow:hidden}.node-card.creating:before{content:'';position:absolute;left:0;top:0;height:2px;width:35%;background:#38bdf8;animation:node-creating 1.3s ease-in-out infinite}@keyframes node-creating{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}.node-create-log{height:54px;overflow:hidden;background:#080b10;border:1px solid #1e2933;border-radius:6px;padding:6px;margin:8px 0;font:8.5px/1.45 var(--font-mono);color:#93c5fd;white-space:pre-wrap}.node-card.error{border-color:rgba(244,63,94,.55)}.node-custom-fields{display:none;padding:10px;border:1px solid var(--border);border-radius:7px;background:var(--bg1);margin-bottom:12px}.node-custom-fields.visible{display:block}.node-modal-wide{width:min(760px,calc(100vw - 30px));max-height:80vh}.node-runtime-list,.node-mail-list{max-height:350px;overflow:auto}.node-runtime-row,.node-mail-row{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)}.node-runtime-row>span,.node-mail-row>span{flex:1}.node-component-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;margin-top:10px}.node-component{border:1px solid var(--border);background:var(--bg0);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}.node-component.installed{border-color:rgba(34,197,94,.4)}.node-component-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:700}.node-component-status{font-size:8px;padding:2px 6px;border-radius:9px;background:var(--bg3);color:var(--text3)}.node-component.installed .node-component-status{color:var(--green);background:rgba(34,197,94,.12)}.node-component-desc{font-size:9.5px;color:var(--text3);line-height:1.4}.node-component-packages{font:9px/1.4 var(--font-mono);color:var(--text2);overflow-wrap:anywhere}.node-dependency-list{max-height:230px;overflow:auto;margin-top:10px;border:1px solid var(--border);border-radius:7px}.node-dependency-row{display:grid;grid-template-columns:minmax(120px,1fr) 90px 80px auto;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--border);font-size:10px}.node-dependency-row:last-child{border-bottom:0}.node-dependency-row code{color:var(--accent);overflow:hidden;text-overflow:ellipsis}.node-env-table{width:100%;border-collapse:collapse}.node-env-table td{padding:4px}.node-env-table input{width:100%;background:var(--bg0);border:1px solid var(--border);color:var(--text1);padding:7px;border-radius:5px;font:11px var(--font-mono)}
 .app.sidebar-collapsed .node-console{left:56px}@media(max-width:800px){.node-console{left:56px}.node-toolbar{align-items:flex-start;flex-direction:column}.node-grid{grid-template-columns:1fr}}
 
+/* NVIDIA NIM Developer Copilot */
+.ai-shell{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);background:var(--bg0)}
+.ai-sidebar{padding:18px;border-right:1px solid var(--border);overflow-y:auto;background:var(--bg1)}
+.ai-main{min-width:0;display:flex;flex-direction:column;padding:18px;gap:12px}
+.ai-help{font-size:11px;line-height:1.55;color:var(--text3)}
+.ai-capability{padding:10px 11px;border:1px solid var(--border);background:var(--bg2);border-radius:7px;margin-top:8px}.ai-capability strong{display:block;color:var(--text1);font-size:11px;margin-bottom:3px}
+.ai-context{width:100%;min-height:115px;max-height:240px;resize:vertical}
+.ai-prompt-row{display:flex;gap:8px;align-items:flex-end}.ai-prompt{flex:1;min-height:70px;max-height:180px;resize:vertical}
+.ai-answer{flex:1;min-height:160px;overflow:auto;border:1px solid var(--border);border-radius:9px;background:var(--bg1);padding:16px;font:12px/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text2)}
+.ai-answer.empty{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text3);font-family:inherit}
+.ai-answer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-status{font-size:11px;color:var(--text3);margin-left:auto}
+@media(max-width:850px){.ai-shell{grid-template-columns:220px minmax(0,1fr)}.ai-sidebar,.ai-main{padding:12px}}
+@media(max-width:680px){.ai-shell{display:flex;flex-direction:column;overflow:auto}.ai-sidebar{border-right:0;border-bottom:1px solid var(--border);overflow:visible}.ai-main{min-height:430px}.ai-prompt-row{align-items:stretch;flex-direction:column}}
+
 /* Compact-window responsiveness */
 .modal{max-width:calc(100vw - 24px);max-height:calc(100vh - 20px)}
 .modal>.modal-body{min-height:0;overflow-y:auto}
@@ -1026,7 +1040,7 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
   <div class="titlebar-logo" onclick="switchPanel('about')" style="cursor:pointer" title="About C-Script LocalHost Panel">
     <img src="../assets/icon.png" alt="C-Script" style="width:22px;height:22px;border-radius:6px;">
     <span>C-Script LocalHost Panel</span>
-    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.27</span>
+    <span class="titlebar-badge" id="titlebar-app-version" onclick="event.stopPropagation();openWhatsNewModal()" style="cursor:pointer" title="View What's New">v1.2.28</span>
     <button class="titlebar-whatsnew-btn" onclick="event.stopPropagation();openWhatsNewModal()" title="See What's New in this update">
       <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
       <span>What's New</span>
@@ -1098,6 +1112,10 @@ body{font-family:'Segoe UI',Inter,system-ui,sans-serif;font-size:13px;line-heigh
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
       </span>
       <span class="nav-label">Port Manager</span>
+    </div>
+    <div class="nav-item" data-panel="ai" onclick="switchPanel('ai')" title="NVIDIA NIM Developer Copilot">
+      <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 3 6.6A4 4 0 0 1 15 21H9a4 4 0 0 1-4-6.4A4 4 0 0 1 8 8V7a4 4 0 0 1 4-4z"></path><path d="M9 10h6M9 14h6M12 8v8"></path></svg></span>
+      <span class="nav-label">AI Copilot</span>
     </div>
     <div class="nav-item" data-panel="settings" onclick="switchPanel('settings')">
       <span class="nav-icon">
@@ -1877,6 +1895,29 @@ DESCRIBE tablename;"></textarea>
     </div>
 
     <!-- ─── SETTINGS PANEL ─── -->
+    <div class="panel" id="panel-ai">
+      <div class="panel-header">
+        <span class="panel-title"><svg class="panel-title-icon" viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 3 6.6A4 4 0 0 1 15 21H9a4 4 0 0 1-4-6.4A4 4 0 0 1 8 8V7a4 4 0 0 1 4-4z"></path><path d="M9 10h6M9 14h6"></path></svg>NVIDIA NIM Developer Copilot</span>
+        <div class="panel-actions"><button class="btn btn-sm" onclick="switchPanel('settings');setTimeout(()=>document.getElementById('s-ai-key')?.focus(),100)">Configure API</button></div>
+      </div>
+      <div class="ai-shell">
+        <aside class="ai-sidebar">
+          <div class="form-group"><label class="form-label">Assistant mode</label><select class="input select" id="ai-mode" onchange="updateAiModeHelp()"><option value="general">General developer help</option><option value="sql">SQL generate / explain / optimize</option><option value="logs">Error &amp; log analysis</option><option value="project">PHP / Node project help</option><option value="config">Configuration review</option></select></div>
+          <div id="ai-mode-help" class="ai-help">Ask practical questions about local development and troubleshooting.</div>
+          <div class="ai-capability"><strong>What it can do</strong><span class="ai-help">Generate and explain SQL or code, analyze pasted errors/logs, review configuration, and suggest debugging steps.</span></div>
+          <div class="ai-capability"><strong>How it works</strong><span class="ai-help">Your prompt and optional context are sent directly to NVIDIA NIM using your encrypted API key. The app does not send files automatically.</span></div>
+          <div class="ai-capability"><strong>Safety</strong><span class="ai-help">AI output is a suggestion. SQL/code is previewed first and only inserted after your confirmation. Nothing is executed automatically.</span></div>
+          <div style="margin-top:14px" class="form-group"><label class="form-label">Optional context</label><textarea class="input ai-context" id="ai-context" placeholder="Paste SQL, code, configuration, or an error/log excerpt here..."></textarea><div class="form-hint">Check for passwords, tokens, and private data before sending.</div></div>
+          <button class="btn btn-sm" onclick="captureAiContext()">Use current app context</button>
+        </aside>
+        <main class="ai-main">
+          <div id="ai-answer" class="ai-answer empty">Configure an NVIDIA NIM API key in Settings, choose a mode, and ask a question.<br><br>No AI-generated action runs without your confirmation.</div>
+          <div class="ai-answer-actions"><button class="btn btn-sm" onclick="copyAiAnswer()">Copy answer</button><button class="btn btn-sm btn-primary" id="ai-preview-sql" onclick="previewAiSql()" style="display:none">Preview SQL in editor</button><span class="ai-status" id="ai-request-status">NVIDIA NIM</span></div>
+          <div class="ai-prompt-row"><textarea class="input ai-prompt" id="ai-prompt" placeholder="Ask the Developer Copilot..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();sendAiPrompt()}"></textarea><button class="btn btn-primary" id="ai-send" onclick="sendAiPrompt()">Ask AI <span style="opacity:.65">Ctrl+Enter</span></button></div>
+        </main>
+      </div>
+    </div>
+
     <div class="panel" id="panel-settings">
       <div class="panel-header">
         <span class="panel-title"><svg class="panel-title-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Settings</span>
@@ -2202,6 +2243,18 @@ DESCRIBE tablename;"></textarea>
           </div>
         </div>
 
+        <!-- NVIDIA NIM AI -->
+        <div class="settings-section" id="settings-ai-section">
+          <div class="settings-section-title">AI Developer Copilot <span class="settings-badge">NVIDIA NIM</span></div>
+          <p class="settings-help" style="margin-bottom:14px">Connect your own NVIDIA NIM API key to generate/explain SQL and code, analyze logs and errors, review configuration, and get PHP/Node project guidance. Prompts are sent to NVIDIA only when you press Ask AI.</p>
+          <div class="settings-row">
+            <div class="form-group"><label class="form-label">NVIDIA NIM Model</label><input class="input" id="s-ai-model" value="meta/llama-3.1-70b-instruct" placeholder="meta/llama-3.1-70b-instruct"><div class="form-hint">Use a chat model ID available to your NVIDIA API account.</div></div>
+            <div class="form-group"><label class="form-label">NVIDIA NIM API Key</label><input class="input" id="s-ai-key" type="password" autocomplete="off" placeholder="nvapi-..."><div class="form-hint" id="s-ai-key-status">Checking encrypted key storage…</div></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="saveAiApiKey()">Save encrypted key</button><button class="btn btn-sm" onclick="testAiConnection()">Test connection</button><button class="btn btn-sm btn-danger" onclick="clearAiApiKey()">Remove key</button><button class="btn btn-sm" onclick="api.shell.openExternal('https://build.nvidia.com/')">Get NVIDIA API key</button><button class="btn btn-sm" onclick="switchPanel('ai')">Open AI Copilot</button></div>
+          <div class="form-hint" style="margin-top:10px">The API key is encrypted with Electron safeStorage (Windows DPAPI) and is never returned to the renderer or written into config.json. AI suggestions are never executed automatically.</div>
+        </div>
+
         <!-- Configuration Location -->
         <div class="settings-section">
           <div class="settings-section-title">Configuration Location</div>
@@ -2233,7 +2286,7 @@ DESCRIBE tablename;"></textarea>
           <div style="flex:1">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap">
               <h1 style="font-size:22px;font-weight:700;color:var(--text1);margin:0">C-Script LocalHost Panel</h1>
-              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.27</span>
+              <span id="about-app-version" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(124,106,247,0.15);color:var(--accent);border:1px solid rgba(124,106,247,0.3);cursor:pointer;" onclick="openWhatsNewModal()" title="View What's New">v1.2.28</span>
               <button class="btn btn-xs" onclick="openWhatsNewModal()" style="display:inline-flex;align-items:center;gap:4px;border-radius:8px;font-size:11px;padding:3px 9px;cursor:pointer">
                 <svg class="tab-icon-svg" style="width:11px;height:11px;margin:0" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                 What's New
@@ -2396,7 +2449,7 @@ DESCRIBE tablename;"></textarea>
         </div>
         <div>
           <h2 class="whatsnew-header-title" id="whatsnew-title">What's New</h2>
-          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.27</div>
+          <div class="whatsnew-header-version" id="whatsnew-version">Version 1.2.28</div>
         </div>
       </div>
     </div>
@@ -3725,7 +3778,8 @@ async function loadConfig() {
       populateSessionForm(getActiveSession());
       if(c.php) document.getElementById('s-php-binary').value = c.php.binary||'php';
       if(document.getElementById('s-phpmyadmin-version')) document.getElementById('s-phpmyadmin-version').value = c.phpmyadmin?.version || '5.2.3';
-      await loadPhpMyAdminSettingsInfo();
+      if(document.getElementById('s-ai-model')) document.getElementById('s-ai-model').value = c.ai?.model || 'meta/llama-3.1-70b-instruct';
+      await Promise.all([loadPhpMyAdminSettingsInfo(), refreshAiStatus()]);
       if(r.configDir) document.getElementById('config-dir-display').textContent = r.configDir;
 
       // Extended settings
@@ -3783,6 +3837,7 @@ async function saveSettings() {
     },
     php: { binary: document.getElementById('s-php-binary')?.value || 'php' },
     phpmyadmin: { version: document.getElementById('s-phpmyadmin-version')?.value || '5.2.3' },
+    ai: { provider: 'nvidia-nim', model: document.getElementById('s-ai-model')?.value.trim() || 'meta/llama-3.1-70b-instruct' },
     app: {
       theme: themeInput,
       tld: tldInput,
@@ -3830,6 +3885,131 @@ async function locatePHPBinary(){
 }
 
 // ══════════════════════════════════════════════════════════
+// NVIDIA NIM DEVELOPER COPILOT
+// ══════════════════════════════════════════════════════════
+let lastAiAnswer = '';
+let aiBusy = false;
+
+const AI_MODE_HELP = {
+  general: 'Ask practical questions about local development and troubleshooting.',
+  sql: 'Generate, explain, fix, or optimize MariaDB/MySQL SQL. Generated SQL is never run automatically.',
+  logs: 'Paste PHP, NGINX, MariaDB, Node.js, or app logs to identify likely causes and next steps.',
+  project: 'Get PHP/Node architecture, code, dependency, environment, and debugging guidance.',
+  config: 'Review configuration and receive explained, preview-only changes.'
+};
+
+function updateAiModeHelp(){
+  const mode = document.getElementById('ai-mode')?.value || 'general';
+  const help = document.getElementById('ai-mode-help');
+  if(help) help.textContent = AI_MODE_HELP[mode] || AI_MODE_HELP.general;
+}
+
+async function refreshAiStatus(){
+  if(!api?.ai) return;
+  const status = await api.ai.status();
+  const label = document.getElementById('s-ai-key-status');
+  if(label) label.textContent = !status.available ? 'Secure Windows encryption is unavailable.' : (status.saved ? 'API key saved securely with Windows encryption.' : 'No API key saved. Create one in the NVIDIA API catalog.');
+  const requestStatus = document.getElementById('ai-request-status');
+  if(requestStatus && !aiBusy) requestStatus.textContent = status.saved ? 'NVIDIA NIM ready' : 'API key required';
+  return status;
+}
+
+async function saveAiApiKey(){
+  const input = document.getElementById('s-ai-key');
+  const result = await api.ai.saveKey(input?.value || '');
+  if(result.success){ if(input) input.value=''; toast('NVIDIA NIM API key encrypted and saved.','success'); await refreshAiStatus(); }
+  else toast(result.error || 'Could not save API key.','error');
+}
+
+async function clearAiApiKey(){
+  if(!confirm('Remove the saved NVIDIA NIM API key?')) return;
+  const result = await api.ai.clearKey();
+  toast(result.success ? 'NVIDIA NIM API key removed.' : result.error, result.success ? 'success' : 'error');
+  await refreshAiStatus();
+}
+
+async function testAiConnection(){
+  await saveSettings();
+  const status = await refreshAiStatus();
+  if(!status?.saved) return toast('Save an NVIDIA NIM API key first.','warn');
+  const result = await api.ai.complete({ mode:'general', prompt:'Reply with exactly: NVIDIA NIM connection successful', context:'' });
+  toast(result.success ? 'NVIDIA NIM connection successful.' : `NVIDIA NIM test failed: ${result.error}`, result.success ? 'success' : 'error');
+}
+
+function captureAiContext(){
+  const mode = document.getElementById('ai-mode')?.value || 'general';
+  let context = '';
+  if(mode === 'sql') context = document.getElementById('sql-editor')?.value || '';
+  else if(mode === 'logs') context = document.getElementById('logs-terminal')?.innerText || document.querySelector('.logs-terminal')?.innerText || '';
+  else if(mode === 'project') {
+    const project = typeof selectedNodeProject === 'function' ? selectedNodeProject() : null;
+    context = project ? JSON.stringify({ name:project.name, path:project.path, framework:project.framework, scripts:project.scripts, dependencies:project.dependencies }, null, 2) : '';
+  } else if(mode === 'config') context = document.getElementById('ai-context')?.value || '';
+  if(!context) return toast('No matching app context is currently available. Paste context manually.','warn');
+  const target = document.getElementById('ai-context');
+  if(target) target.value = context.slice(0, 32000);
+  toast('Current app context added. Review it before sending.','info');
+}
+
+async function sendAiPrompt(){
+  if(aiBusy) return;
+  const prompt = document.getElementById('ai-prompt')?.value.trim() || '';
+  if(!prompt) return toast('Enter a question for the AI assistant.','warn');
+  const status = await refreshAiStatus();
+  if(!status?.saved){ switchPanel('settings'); document.getElementById('s-ai-key')?.focus(); return toast('Save your NVIDIA NIM API key first.','warn'); }
+  aiBusy = true;
+  const button = document.getElementById('ai-send');
+  const statusEl = document.getElementById('ai-request-status');
+  const answer = document.getElementById('ai-answer');
+  if(button) button.disabled = true;
+  if(statusEl) statusEl.textContent = 'Thinking…';
+  if(answer){ answer.classList.add('empty'); answer.textContent = 'NVIDIA NIM is preparing a response…'; }
+  try{
+    const result = await api.ai.complete({ mode:document.getElementById('ai-mode')?.value || 'general', prompt, context:document.getElementById('ai-context')?.value || '' });
+    if(!result.success) throw new Error(result.error || 'AI request failed.');
+    lastAiAnswer = result.content;
+    if(answer){ answer.classList.remove('empty'); answer.textContent = lastAiAnswer; }
+    const sql = extractAiSql(lastAiAnswer);
+    const preview = document.getElementById('ai-preview-sql');
+    if(preview) preview.style.display = sql ? '' : 'none';
+    if(statusEl) statusEl.textContent = `${result.model || 'NVIDIA NIM'}${result.usage?.total_tokens ? ` · ${result.usage.total_tokens} tokens` : ''}`;
+  }catch(error){
+    if(answer){ answer.classList.add('empty'); answer.textContent = `AI request failed: ${error.message}`; }
+    if(statusEl) statusEl.textContent = 'Request failed';
+  }finally{ aiBusy=false; if(button) button.disabled=false; }
+}
+
+function extractAiSql(text){
+  const match = String(text || '').match(/```sql\s*([\s\S]*?)```/i);
+  return match ? match[1].trim() : '';
+}
+
+function copyAiAnswer(){
+  if(!lastAiAnswer) return toast('There is no AI answer to copy.','warn');
+  navigator.clipboard.writeText(lastAiAnswer).then(()=>toast('AI answer copied.','success')).catch(()=>toast('Could not copy the answer.','error'));
+}
+
+function previewAiSql(){
+  const sql = extractAiSql(lastAiAnswer);
+  if(!sql) return toast('The AI answer does not contain a fenced SQL block.','warn');
+  document.getElementById('ai-sql-preview-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay open'; overlay.id = 'ai-sql-preview-overlay';
+  overlay.innerHTML = `<div class="modal" style="width:min(760px,calc(100vw - 24px))"><div class="modal-header"><span class="modal-title">Preview AI-generated SQL</span><button class="modal-close" aria-label="Close">×</button></div><div class="modal-body"><div class="form-hint" style="margin-bottom:10px;color:var(--yellow)">Review carefully. This only inserts SQL into the editor; it does not execute it.</div><pre style="max-height:52vh;overflow:auto;white-space:pre-wrap;background:var(--bg0);border:1px solid var(--border);padding:12px;border-radius:6px;font:12px/1.55 var(--font-mono)"></pre></div><div class="modal-footer"><button class="btn ai-cancel">Cancel</button><button class="btn btn-primary ai-confirm">Confirm and insert into SQL editor</button></div></div>`;
+  overlay.querySelector('pre').textContent = sql;
+  const close = () => overlay.remove();
+  overlay.querySelector('.modal-close').onclick = close; overlay.querySelector('.ai-cancel').onclick = close;
+  overlay.onclick = event => { if(event.target === overlay) close(); };
+  overlay.querySelector('.ai-confirm').onclick = () => {
+    close(); switchPanel('databases'); switchMainView('sql');
+    const editor = document.getElementById('sql-editor');
+    if(editor){ editor.value = sql; editor.dispatchEvent(new Event('input',{bubbles:true})); editor.focus(); }
+    toast('AI SQL inserted for review. It has not been executed.','success');
+  };
+  document.body.appendChild(overlay);
+}
+
+// ══════════════════════════════════════════════════════════
 // PANEL NAVIGATION
 // ══════════════════════════════════════════════════════════
 function switchPanel(panel) {
@@ -3838,7 +4018,8 @@ function switchPanel(panel) {
   document.getElementById('panel-'+panel)?.classList.add('active');
   document.querySelector(`[data-panel="${panel}"]`)?.classList.add('active');
   if(panel==='php') { loadPHPInfo(); loadPhpCatalog(); }
-  if(panel==='settings') { loadPhpCatalog(); loadNginxInfo(); loadNgrokInfo(); loadMysqlInstallerInfo(); loadLocalProxyBypassStatus(); loadPhpMyAdminSettingsInfo(); }
+  if(panel==='settings') { loadPhpCatalog(); loadNginxInfo(); loadNgrokInfo(); loadMysqlInstallerInfo(); loadLocalProxyBypassStatus(); loadPhpMyAdminSettingsInfo(); refreshAiStatus(); }
+  if(panel==='ai') { refreshAiStatus(); document.getElementById('ai-prompt')?.focus(); }
   if(panel==='databases') { loadMysqlInstallerInfo(); loadPhpMyAdminStatus(); }
   if(panel==='dashboard') loadDashboardServices();
   if(panel==='mail') loadMailInbox();
@@ -9788,6 +9969,26 @@ function applyTheme(themeName){
 // WHAT'S NEW MODAL & POST-UPDATE ANNOUNCEMENT
 // ══════════════════════════════════════════════════════════
 const WHATS_NEW_DATA = {
+  '1.2.28': [
+    {
+      iconColor: '#76b900',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 3 6.6A4 4 0 0 1 15 21H9a4 4 0 0 1-4-6.4A4 4 0 0 1 8 8V7a4 4 0 0 1 4-4z"></path><path d="M9 10h6M9 14h6"></path></svg>',
+      title: 'NVIDIA NIM Developer Copilot',
+      desc: 'Use your NVIDIA NIM API key for developer help, SQL generation and explanation, log analysis, configuration review, and PHP or Node project guidance.'
+    },
+    {
+      iconColor: '#f59e0b',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>',
+      title: 'Reliable MariaDB Downloads',
+      desc: 'The installer now discovers the exact official Windows package and automatically retries through the official MariaDB download API when an archive URL returns 404.'
+    },
+    {
+      iconColor: '#22c55e',
+      iconSvg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h5"></path></svg>',
+      title: 'Preview-First AI Safety',
+      desc: 'API keys are encrypted with Windows secure storage. AI SQL is shown in a confirmation preview and inserted for review without being executed automatically.'
+    }
+  ],
   '1.2.27': [
     {
       iconColor: '#a78bfa',
@@ -10447,7 +10648,7 @@ const WHATS_NEW_DATA = {
 };
 
 function openWhatsNewModal(targetVersion, customItems){
-  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.27';
+  const ver = targetVersion || window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.28';
   const verClean = String(ver).replace(/^v/i, '').trim();
   const verEl = document.getElementById('whatsnew-version');
   if(verEl) verEl.textContent = `Version ${verClean}`;
@@ -10475,7 +10676,7 @@ function openWhatsNewModal(targetVersion, customItems){
 }
 
 function closeWhatsNewModal(){
-  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.27';
+  const ver = window.__currentAppVersion || document.getElementById('titlebar-app-version')?.textContent?.replace(/^v/, '') || '1.2.28';
   const verClean = String(ver).replace(/^v/i, '').trim();
   localStorage.setItem('c_script_last_seen_version', verClean);
   closeModal('modal-whats-new');

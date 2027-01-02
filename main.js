@@ -59,6 +59,7 @@ const LocalProxyBypass = require('./src/localProxyBypass');
 const SecureSecretStore = require('./src/secureSecretStore');
 const SmartRepairManager = require('./src/smartRepairManager');
 const NodeEcosystemController = require('./src/modules/node-ecosystem/NodeEcosystemController');
+const NvidiaNimClient = require('./src/nvidiaNimClient');
 
 let portManager;
 let tunnelManager = new TunnelManager();
@@ -74,6 +75,8 @@ let latestUpdaterRelease = null;
 let secureSecretStore = null;
 let smartRepairManager = null;
 let nodeEcosystemController = null;
+let aiRequestInFlight = false;
+const nvidiaNimClient = new NvidiaNimClient();
 
 function isUpdateSignatureError(error) {
   const message = String(error?.message || error || '');
@@ -115,6 +118,7 @@ const DEFAULT_CONFIG = {
   mysql: { host: '127.0.0.1', port: 3306, user: 'root', password: '' },
   php: { binary: 'php', defaultVersion: '' },
   phpmyadmin: { version: '5.2.3' },
+  ai: { provider: 'nvidia-nim', model: NvidiaNimClient.DEFAULT_MODEL },
   app: {
     theme: 'dark',
     autoConnectMySQL: false,
@@ -1807,6 +1811,12 @@ ipcMain.handle('config:save', (event, config) => {
       },
       mysql: { ...DEFAULT_CONFIG.mysql, ...existing.mysql, ...config?.mysql },
       php: { ...DEFAULT_CONFIG.php, ...existing.php, ...config?.php },
+      ai: {
+        provider: 'nvidia-nim',
+        model: NvidiaNimClient.validModel(config?.ai?.model || existing.ai?.model || DEFAULT_CONFIG.ai.model)
+          ? String(config?.ai?.model || existing.ai?.model || DEFAULT_CONFIG.ai.model)
+          : DEFAULT_CONFIG.ai.model
+      },
       phpmyadmin: {
         version: PhpMyAdminManager.SUPPORTED_VERSIONS.includes(String(config?.phpmyadmin?.version || existing.phpmyadmin?.version || DEFAULT_CONFIG.phpmyadmin.version))
           ? String(config?.phpmyadmin?.version || existing.phpmyadmin?.version || DEFAULT_CONFIG.phpmyadmin.version)
@@ -1837,6 +1847,48 @@ ipcMain.handle('config:load', () => {
     return { success: true, config: DEFAULT_CONFIG, configDir: CONFIG_DIR };
   } catch (err) {
     return { success: true, config: DEFAULT_CONFIG, configDir: CONFIG_DIR };
+  }
+});
+
+// ─── IPC: NVIDIA NIM Developer Copilot ──────────────────────────────────────
+ipcMain.handle('ai:status', () => ({
+  provider: 'nvidia-nim',
+  available: Boolean(secureSecretStore?.isAvailable()),
+  saved: Boolean(secureSecretStore?.has('nvidiaNimApiKey')),
+  endpoint: 'https://integrate.api.nvidia.com/v1'
+}));
+
+ipcMain.handle('ai:save-key', (_event, apiKey) => {
+  const value = String(apiKey || '').trim();
+  if (!/^nvapi-[A-Za-z0-9_-]{20,}$/.test(value)) return { success: false, error: 'Enter a valid NVIDIA NIM API key beginning with nvapi-.' };
+  return secureSecretStore
+    ? secureSecretStore.set('nvidiaNimApiKey', value)
+    : { success: false, error: 'Secure secret storage is not ready.' };
+});
+
+ipcMain.handle('ai:clear-key', () => secureSecretStore
+  ? secureSecretStore.remove('nvidiaNimApiKey')
+  : { success: false, error: 'Secure secret storage is not ready.' });
+
+ipcMain.handle('ai:complete', async (_event, request = {}) => {
+  if (aiRequestInFlight) return { success: false, error: 'Wait for the current AI response to finish.' };
+  const apiKey = secureSecretStore?.get('nvidiaNimApiKey') || '';
+  let model = NvidiaNimClient.DEFAULT_MODEL;
+  try {
+    const config = fs.existsSync(CONFIG_FILE) ? JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')) : DEFAULT_CONFIG;
+    model = config?.ai?.model || model;
+  } catch (_) {}
+  aiRequestInFlight = true;
+  try {
+    return await nvidiaNimClient.complete({
+      apiKey,
+      model,
+      mode: ['general', 'sql', 'logs', 'project', 'config'].includes(request.mode) ? request.mode : 'general',
+      prompt: request.prompt,
+      context: request.context
+    });
+  } finally {
+    aiRequestInFlight = false;
   }
 });
 

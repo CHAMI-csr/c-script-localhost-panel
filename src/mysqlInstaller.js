@@ -16,6 +16,7 @@ const MARIADB_VERSION = '11.4.3';
 const MARIADB_ARCHIVE_URL = 'https://archive.mariadb.org/';
 const VERSION_CACHE_MS = 6 * 60 * 60 * 1000;
 const MARIADB_DOWNLOAD_URL = version => `${MARIADB_ARCHIVE_URL}mariadb-${version}/winx64-packages/mariadb-${version}-winx64.zip`;
+const MARIADB_DOWNLOAD_API_URL = version => `https://downloads.mariadb.org/rest-api/mariadb/${version}/mariadb-${version}-winx64.zip`;
 const FALLBACK_VERSIONS = [{ version: MARIADB_VERSION, branch: '11.4', label: `MariaDB ${MARIADB_VERSION} LTS` }];
 
 class MysqlInstaller extends EventEmitter {
@@ -33,6 +34,7 @@ class MysqlInstaller extends EventEmitter {
     this.ownedWindowsService = null;
     this.backupDir = path.join(this.baseDir, 'backups');
     this._versionCache = null;
+    this._downloadUrlCache = new Map();
 
     this._ensureDir(this.baseDir);
   }
@@ -104,6 +106,38 @@ class MysqlInstaller extends EventEmitter {
       request.setTimeout(12000, () => request.destroy(new Error('MariaDB version check timed out')));
       request.on('error', reject);
     });
+  }
+
+  async _resolveDownloadUrl(version) {
+    if (this._downloadUrlCache?.has(version)) return this._downloadUrlCache.get(version);
+    const directoryUrl = `${MARIADB_ARCHIVE_URL}mariadb-${version}/winx64-packages/`;
+    const html = await this._fetchText(directoryUrl);
+    const expected = `mariadb-${version}-winx64.zip`;
+    const hrefs = [...html.matchAll(/href=["']([^"']+\.zip)["']/gi)].map(match => match[1]);
+    const href = hrefs.find(value => decodeURIComponent(value).toLowerCase().endsWith(expected.toLowerCase()));
+    if (!href) throw new Error(`MariaDB ${version} does not provide an official Windows x64 ZIP package.`);
+    const resolved = new URL(href, directoryUrl).toString();
+    if (!this._downloadUrlCache) this._downloadUrlCache = new Map();
+    this._downloadUrlCache.set(version, resolved);
+    return resolved;
+  }
+
+  async _downloadMariaDb(version, destination) {
+    const candidates = [];
+    try { candidates.push(await this._resolveDownloadUrl(version)); } catch (_) {}
+    candidates.push(MARIADB_DOWNLOAD_URL(version), MARIADB_DOWNLOAD_API_URL(version));
+    const unique = [...new Set(candidates)];
+    const failures = [];
+    for (const url of unique) {
+      try {
+        await this._downloadFile(url, destination);
+        return url;
+      } catch (error) {
+        failures.push(error.message);
+        try { if (fs.existsSync(destination)) fs.unlinkSync(destination); } catch (_) {}
+      }
+    }
+    throw new Error(`No working official Windows package was found for MariaDB ${version}. ${failures.join(' | ')}`);
   }
 
   async getAvailableVersions(force = false) {
@@ -328,7 +362,7 @@ default-character-set=utf8mb4
 
     try {
       // 1. Download official ZIP
-      await this._downloadFile(MARIADB_DOWNLOAD_URL(version), tempZip);
+      await this._downloadMariaDb(version, tempZip);
 
       // 2. Extract ZIP
       this.emit('install-status', { stage: 'extracting', message: `Extracting MariaDB ${version}...` });
@@ -474,7 +508,7 @@ default-character-set=utf8mb4
     let runtimeSwapped = false;
     try {
       this.emit('install-status', { stage: 'downloading', message: `Downloading MariaDB ${requestedVersion} update...` });
-      await this._downloadFile(MARIADB_DOWNLOAD_URL(requestedVersion), tempZip);
+      await this._downloadMariaDb(requestedVersion, tempZip);
       this._ensureDir(tempExtract);
       await this._extractZip(tempZip, tempExtract);
       const childDir = fs.readdirSync(tempExtract, { withFileTypes: true }).find(entry => entry.isDirectory() && /^mariadb-/i.test(entry.name));
@@ -680,13 +714,16 @@ default-character-set=utf8mb4
    */
   _downloadFile(url, destPath) {
     return new Promise((resolve, reject) => {
-      const req = https.get(url, (res) => {
+      const req = https.get(url, { headers: { 'User-Agent': 'C-Script-LocalHost-Panel', Accept: 'application/zip,application/octet-stream;q=0.9,*/*;q=0.1' } }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          return this._downloadFile(res.headers.location, destPath).then(resolve).catch(reject);
+          res.resume();
+          const redirectUrl = new URL(res.headers.location, url).toString();
+          return this._downloadFile(redirectUrl, destPath).then(resolve).catch(reject);
         }
 
         if (res.statusCode !== 200) {
-          return reject(new Error(`Failed to download database (HTTP ${res.statusCode})`));
+          res.resume();
+          return reject(new Error(`Failed to download database from ${new URL(url).hostname} (HTTP ${res.statusCode})`));
         }
 
         const totalBytes = parseInt(res.headers['content-length'] || '0', 10);
@@ -713,6 +750,7 @@ default-character-set=utf8mb4
         });
       });
 
+      req.setTimeout(30000, () => req.destroy(new Error('MariaDB download connection timed out.')));
       req.on('error', (err) => {
         try { fs.unlinkSync(destPath); } catch (e) {}
         reject(err);

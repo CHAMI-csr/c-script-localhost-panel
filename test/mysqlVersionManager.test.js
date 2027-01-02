@@ -45,6 +45,33 @@ test('discovers the latest stable patch from each official MariaDB branch', asyn
   assert.deepEqual(catalog.versions.map(item => item.version), ['12.1.1', '11.8.2', '11.4.7']);
 });
 
+test('falls back to the official MariaDB download API when an archive package returns 404', async t => {
+  const installer = bareInstaller(tempDir(t));
+  installer._resolveDownloadUrl = async version => `https://archive.mariadb.org/mariadb-${version}/winx64-packages/mariadb-${version}-winx64.zip`;
+  const attempted = [];
+  installer._downloadFile = async (url, destination) => {
+    attempted.push(url);
+    if (url.includes('archive.mariadb.org')) throw new Error('Failed to download database (HTTP 404)');
+    fs.writeFileSync(destination, 'official package');
+  };
+  const destination = path.join(installer.baseDir, 'mariadb.zip');
+
+  const usedUrl = await installer._downloadMariaDb('11.4.3', destination);
+  assert.match(usedUrl, /downloads\.mariadb\.org\/rest-api/);
+  assert.equal(attempted.length, 2);
+  assert.equal(fs.readFileSync(destination, 'utf8'), 'official package');
+});
+
+test('discovers the exact Windows x64 ZIP name from the official archive listing', async t => {
+  const installer = bareInstaller(tempDir(t));
+  installer._downloadUrlCache = new Map();
+  installer._fetchText = async () => '<a href="mariadb-11.4.7-winx64.zip">Windows x64 ZIP</a>';
+  assert.equal(
+    await installer._resolveDownloadUrl('11.4.7'),
+    'https://archive.mariadb.org/mariadb-11.4.7/winx64-packages/mariadb-11.4.7-winx64.zip'
+  );
+});
+
 test('cancels an update before download when the mandatory backup fails', async t => {
   const root = tempDir(t);
   const installer = bareInstaller(root);

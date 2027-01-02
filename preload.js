@@ -275,6 +275,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
     reinstall: (id) => ipcRenderer.invoke('services:reinstall', id)
   },
 
+  // ── NVIDIA NIM Developer Copilot ──────────────────────────────────────────
+  ai: {
+    status: () => ipcRenderer.invoke('ai:status'),
+    saveKey: (apiKey) => ipcRenderer.invoke('ai:save-key', apiKey),
+    clearKey: () => ipcRenderer.invoke('ai:clear-key'),
+    complete: (request) => ipcRenderer.invoke('ai:complete', request)
+  },
+
   // ── Config ─────────────────────────────────────────────────────────────────
   config: {
     save: (config) => ipcRenderer.invoke('config:save', config),

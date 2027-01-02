@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const https = require('node:https');
+const { EventEmitter } = require('node:events');
 const MysqlInstaller = require('../src/mysqlInstaller');
 
 function tempDir(t) {
@@ -38,6 +40,7 @@ test('discovers the latest stable patch from each official MariaDB branch', asyn
     <a href="mariadb-11.8.2/">11.8.2</a>
     <a href="mariadb-12.1.1/">12.1.1</a>
     <a href="mariadb-12.2.0-rc/">release candidate</a>`;
+  installer._findWorkingDownloadUrl = async version => `https://archive.mariadb.org/mariadb-${version}/winx64-packages/mariadb-${version}-winx64.zip`;
 
   const catalog = await installer.getAvailableVersions(true);
   assert.equal(catalog.source, 'official');
@@ -45,9 +48,25 @@ test('discovers the latest stable patch from each official MariaDB branch', asyn
   assert.deepEqual(catalog.versions.map(item => item.version), ['12.1.1', '11.8.2', '11.4.7']);
 });
 
+test('filters releases without a real Windows package and uses an earlier working patch', async t => {
+  const installer = bareInstaller(tempDir(t));
+  installer._fetchText = async () => `
+    <a href="mariadb-13.3.0/">13.3.0</a>
+    <a href="mariadb-13.2.1/">13.2.1</a>
+    <a href="mariadb-13.2.0/">13.2.0</a>
+    <a href="mariadb-11.8.5/">11.8.5</a>`;
+  installer._findWorkingDownloadUrl = async version => ['13.2.0', '11.8.5'].includes(version) ? `https://mirror.example/${version}.zip` : null;
+
+  const catalog = await installer.getAvailableVersions(true);
+  assert.deepEqual(catalog.versions.map(item => item.version), ['13.2.0', '11.8.5']);
+  assert.doesNotMatch(catalog.versions.map(item => item.version).join(','), /13\.3\.0/);
+  assert.match(catalog.versions[0].label, /Windows x64/);
+});
+
 test('falls back to the official MariaDB download API when an archive package returns 404', async t => {
   const installer = bareInstaller(tempDir(t));
   installer._resolveDownloadUrl = async version => `https://archive.mariadb.org/mariadb-${version}/winx64-packages/mariadb-${version}-winx64.zip`;
+  installer._findWorkingDownloadUrl = async () => null;
   const attempted = [];
   installer._downloadFile = async (url, destination) => {
     attempted.push(url);
@@ -60,6 +79,31 @@ test('falls back to the official MariaDB download API when an archive package re
   assert.match(usedUrl, /downloads\.mariadb\.org\/rest-api/);
   assert.equal(attempted.length, 2);
   assert.equal(fs.readFileSync(destination, 'utf8'), 'official package');
+});
+
+test('package probe rejects 404 releases and accepts only a real ZIP signature', async t => {
+  const installer = bareInstaller(tempDir(t));
+  const originalGet = https.get;
+  t.after(() => { https.get = originalGet; });
+  https.get = (url, _options, callback) => {
+    const request = new EventEmitter();
+    request.setTimeout = () => {};
+    request.destroy = error => request.emit('error', error);
+    process.nextTick(() => {
+      const response = new EventEmitter();
+      response.statusCode = String(url).includes('missing') ? 404 : 206;
+      response.headers = {};
+      response.resume = () => {};
+      response.destroy = () => {};
+      callback(response);
+      if (response.statusCode === 206) response.emit('data', Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+      response.emit('end');
+    });
+    return request;
+  };
+
+  assert.equal(await installer._probeDownloadUrl('https://mirror.example/missing.zip'), false);
+  assert.equal(await installer._probeDownloadUrl('https://mirror.example/mariadb.zip'), true);
 });
 
 test('discovers the exact Windows x64 ZIP name from the official archive listing', async t => {

@@ -122,13 +122,76 @@ class MysqlInstaller extends EventEmitter {
     return resolved;
   }
 
-  async _downloadMariaDb(version, destination) {
+  async _getDownloadCandidates(version) {
     const candidates = [];
     try { candidates.push(await this._resolveDownloadUrl(version)); } catch (_) {}
     candidates.push(MARIADB_DOWNLOAD_URL(version), MARIADB_DOWNLOAD_API_URL(version));
-    const unique = [...new Set(candidates)];
+    return [...new Set(candidates)];
+  }
+
+  _probeDownloadUrl(url, redirects = 0) {
+    if (redirects > 8) return Promise.resolve(false);
+    try {
+      if (new URL(url).protocol !== 'https:') return Promise.resolve(false);
+    } catch (_) { return Promise.resolve(false); }
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      const request = https.get(url, {
+        headers: {
+          'User-Agent': 'C-Script-LocalHost-Panel',
+          Accept: 'application/zip,application/octet-stream;q=0.9,*/*;q=0.1'
+        }
+      }, response => {
+        if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+          response.resume();
+          const redirectUrl = new URL(response.headers.location, url).toString();
+          return this._probeDownloadUrl(redirectUrl, redirects + 1).then(finish);
+        }
+        if (response.statusCode !== 200 && response.statusCode !== 206) {
+          response.resume();
+          return finish(false);
+        }
+        let signature = Buffer.alloc(0);
+        response.on('data', chunk => {
+          if (signature.length < 4) signature = Buffer.concat([signature, chunk]).subarray(0, 4);
+          if (signature.length === 4) {
+            const isZip = signature[0] === 0x50 && signature[1] === 0x4b;
+            response.destroy();
+            finish(isZip);
+          }
+        });
+        response.on('end', () => finish(signature.length >= 2 && signature[0] === 0x50 && signature[1] === 0x4b));
+        response.on('error', () => finish(false));
+      });
+      request.setTimeout(12000, () => request.destroy(new Error('MariaDB package probe timed out.')));
+      request.on('error', () => finish(false));
+    });
+  }
+
+  async _findWorkingDownloadUrl(version) {
+    if (this._downloadUrlCache?.has(`working:${version}`)) return this._downloadUrlCache.get(`working:${version}`);
+    for (const url of await this._getDownloadCandidates(version)) {
+      let working = false;
+      try { working = await this._probeDownloadUrl(url); } catch (_) {}
+      if (!working) continue;
+      if (!this._downloadUrlCache) this._downloadUrlCache = new Map();
+      this._downloadUrlCache.set(`working:${version}`, url);
+      return url;
+    }
+    return null;
+  }
+
+  async _downloadMariaDb(version, destination) {
+    const candidates = await this._getDownloadCandidates(version);
+    const verified = await this._findWorkingDownloadUrl(version);
+    const ordered = verified ? [verified, ...candidates.filter(url => url !== verified)] : candidates;
     const failures = [];
-    for (const url of unique) {
+    for (const url of ordered) {
       try {
         await this._downloadFile(url, destination);
         return url;
@@ -137,7 +200,7 @@ class MysqlInstaller extends EventEmitter {
         try { if (fs.existsSync(destination)) fs.unlinkSync(destination); } catch (_) {}
       }
     }
-    throw new Error(`No working official Windows package was found for MariaDB ${version}. ${failures.join(' | ')}`);
+    throw new Error(`No working official Windows x64 ZIP package was found for MariaDB ${version}. Refresh versions and select one marked Windows x64. ${failures.join(' | ')}`);
   }
 
   async getAvailableVersions(force = false) {
@@ -147,19 +210,34 @@ class MysqlInstaller extends EventEmitter {
     try {
       const html = await this._fetchText(MARIADB_ARCHIVE_URL);
       const found = [...html.matchAll(/href=["']mariadb-(\d+\.\d+\.\d+)\/["']/gi)].map(match => match[1]);
-      const latestByBranch = new Map();
-      for (const version of found) {
+      const versionsByBranch = new Map();
+      for (const version of [...new Set(found)]) {
         const [major, minor] = version.split('.').map(Number);
         if (major < 11 || (major === 11 && minor < 4)) continue;
         const branch = `${major}.${minor}`;
-        const current = latestByBranch.get(branch);
-        if (!current || this._compareVersions(version, current) > 0) latestByBranch.set(branch, version);
+        if (!versionsByBranch.has(branch)) versionsByBranch.set(branch, []);
+        versionsByBranch.get(branch).push(version);
       }
-      const versions = [...latestByBranch.entries()]
-        .map(([branch, version]) => ({ version, branch, label: `MariaDB ${version}` }))
-        .sort((a, b) => this._compareVersions(b.version, a.version))
+      const branches = [...versionsByBranch.entries()]
+        .sort(([leftBranch], [rightBranch]) => this._compareVersions(`${rightBranch}.0`, `${leftBranch}.0`))
         .slice(0, 8);
-      if (!versions.length) throw new Error('No supported stable Windows versions were found');
+      const versions = [];
+      // Archive indexes sometimes publish a release directory before its Windows
+      // package exists (for example 13.3.0). Only advertise versions whose final
+      // download resolves to a real ZIP, falling back to an earlier patch in the
+      // same branch when necessary.
+      for (const [branch, branchVersions] of branches) {
+        branchVersions.sort((a, b) => this._compareVersions(b, a));
+        for (const version of branchVersions.slice(0, 3)) {
+          const downloadUrl = await this._findWorkingDownloadUrl(version);
+          if (!downloadUrl) continue;
+          versions.push({ version, branch, label: `MariaDB ${version} · Windows x64`, downloadUrl });
+          break;
+        }
+        if (versions.length >= 8) break;
+      }
+      versions.sort((a, b) => this._compareVersions(b.version, a.version));
+      if (!versions.length) throw new Error('No verified stable MariaDB Windows x64 packages were found');
       const value = { success: true, versions, latestVersion: versions[0].version, source: 'official', error: null };
       this._versionCache = { time: Date.now(), value };
       return value;
